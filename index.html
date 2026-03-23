@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ad Generator - Gemini AI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #09090B;
+            --card: #131316;
+            --card2: #1A1A1F;
+            --hover: #222228;
+            --accent: #8B5CF6;
+            --accent2: #A78BFA;
+            --accent-bg: rgba(139,92,246,0.12);
+            --green: #22C55E;
+            --red: #EF4444;
+            --orange: #F59E0B;
+            --blue: #3B82F6;
+            --pink: #EC4899;
+            --cyan: #06B6D4;
+            --text: #FAFAFA;
+            --text2: #A1A1AA;
+            --text3: #71717A;
+            --border: #27272A;
+            --border2: #3F3F46;
+            --radius: 12px;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.5;
+            overflow: hidden;
+        }
+        .app { display: flex; height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background: var(--card); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-brand { padding: 24px 20px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+        .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+        .nav-section { padding: 16px 20px 6px; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; color: var(--text2); font-size: 14px; cursor: pointer; transition: all 0.15s; border-left: 3px solid transparent; }
+        .nav-item:hover { background: var(--hover); color: var(--text); }
+        .nav-item.active { background: var(--accent-bg); color: var(--accent); border-left-color: var(--accent); }
+        .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+        .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text3); text-align: center; }
+
+        /* Main */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+        .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+        /* Cards */
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+
+        /* Page header */
+        .page-header { margin-bottom: 24px; }
+        .page-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .page-header p { color: var(--text2); font-size: 14px; }
+
+        /* Form */
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+        input, select, textarea {
+            width: 100%; padding: 10px 14px; background: var(--card2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; font-family: inherit; transition: all 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,92,246,0.15); }
+        textarea { resize: vertical; min-height: 80px; }
+        select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23A1A1AA' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+        select option { background: var(--card); color: var(--text); }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover:not(:disabled) { background: #7C3AED; transform: translateY(-1px); }
+        .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover:not(:disabled) { background: var(--hover); border-color: var(--border2); }
+        .btn-danger { background: rgba(239,68,68,0.15); color: var(--red); }
+        .btn-danger:hover:not(:disabled) { background: rgba(239,68,68,0.25); }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        .btn-block { width: 100%; justify-content: center; }
+
+        /* Upload zone */
+        .upload-zone {
+            border: 2px dashed var(--border2); border-radius: var(--radius); padding: 32px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative;
+        }
+        .upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: var(--accent-bg); }
+        .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .upload-zone .upload-icon { font-size: 32px; margin-bottom: 8px; }
+        .upload-zone .upload-text { color: var(--text2); font-size: 14px; }
+        .upload-zone .upload-hint { color: var(--text3); font-size: 12px; margin-top: 4px; }
+
+        /* Image previews */
+        .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 12px; }
+        .preview-item { position: relative; border-radius: 8px; overflow: hidden; aspect-ratio: 1; background: var(--card2); border: 1px solid var(--border); }
+        .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+        .preview-item .remove-btn { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,0.7); border: none; color: white; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* Format selector */
+        .format-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        .format-card {
+            background: var(--card2); border: 2px solid var(--border); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: all 0.2s; text-align: center;
+        }
+        .format-card:hover { border-color: var(--border2); background: var(--hover); }
+        .format-card.selected { border-color: var(--accent); background: var(--accent-bg); }
+        .format-card .format-icon { font-size: 28px; margin-bottom: 8px; }
+        .format-card .format-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .format-card .format-size { font-size: 12px; color: var(--text3); }
+
+        /* Variant type selector */
+        .type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+        .type-card {
+            background: var(--card2); border: 2px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; transition: all 0.2s; text-align: center;
+        }
+        .type-card:hover { border-color: var(--border2); }
+        .type-card.selected { border-color: var(--accent); background: var(--accent-bg); }
+        .type-card .type-icon { font-size: 22px; margin-bottom: 4px; }
+        .type-card .type-name { font-size: 13px; font-weight: 600; }
+
+        /* Results gallery */
+        .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+        .result-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: all 0.2s; }
+        .result-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .result-card .result-img { width: 100%; aspect-ratio: auto; background: var(--card2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .result-card .result-img img { width: 100%; height: 100%; object-fit: contain; }
+        .result-card .result-info { padding: 14px; }
+        .result-card .result-format { font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+        .result-card .result-prompt { font-size: 12px; color: var(--text3); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .result-card .result-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+        /* Progress */
+        .progress-bar { width: 100%; height: 6px; background: var(--card2); border-radius: 3px; overflow: hidden; margin-top: 12px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; transition: width 0.3s; width: 0%; }
+        .generation-status { margin-top: 16px; text-align: center; }
+        .generation-status .status-text { font-size: 14px; color: var(--text2); margin-bottom: 8px; }
+        .generation-status .status-count { font-size: 24px; font-weight: 700; color: var(--accent); }
+
+        /* History items */
+        .history-item { display: flex; gap: 12px; padding: 14px; background: var(--card2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: all 0.15s; }
+        .history-item:hover { border-color: var(--border2); background: var(--hover); }
+        .history-item .history-thumb { width: 60px; height: 60px; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: var(--card); }
+        .history-item .history-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .history-item .history-info { flex: 1; min-width: 0; }
+        .history-item .history-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-item .history-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+        .history-item .history-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+        /* Tags */
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .tag-purple { background: rgba(139,92,246,0.15); color: var(--accent); }
+        .tag-blue { background: rgba(59,130,246,0.15); color: var(--blue); }
+        .tag-green { background: rgba(34,197,94,0.15); color: var(--green); }
+        .tag-orange { background: rgba(245,158,11,0.15); color: var(--orange); }
+        .tag-pink { background: rgba(236,72,153,0.15); color: var(--pink); }
+
+        /* Spinner */
+        .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Toast */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 10001; display: flex; flex-direction: column; gap: 8px; }
+        .toast { padding: 12px 18px; border-radius: 10px; font-size: 13px; color: white; animation: toastIn 0.3s ease; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+        .toast-success { background: var(--green); }
+        .toast-error { background: var(--red); }
+        .toast-info { background: var(--blue); }
+        @keyframes toastIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Grid layouts */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+        /* Page visibility */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Prompt templates */
+        .prompt-template { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; transition: all 0.2s; margin-bottom: 8px; }
+        .prompt-template:hover { border-color: var(--accent); background: var(--hover); }
+        .prompt-template .template-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+        .prompt-template .template-text { font-size: 12px; color: var(--text3); }
+
+        /* Batch queue */
+        .batch-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--card2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
+        .batch-item .batch-status { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .batch-item .batch-status.pending { background: var(--text3); }
+        .batch-item .batch-status.running { background: var(--orange); animation: pulse 1s infinite; }
+        .batch-item .batch-status.done { background: var(--green); }
+        .batch-item .batch-status.error { background: var(--red); }
+        .batch-item .batch-info { flex: 1; font-size: 13px; }
+        .batch-item .batch-info small { color: var(--text3); }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* API key display */
+        .api-key-display { display: flex; align-items: center; gap: 8px; }
+        .api-key-display input { font-family: monospace; }
+        .api-status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+        .api-status.connected { background: rgba(34,197,94,0.15); color: var(--green); }
+        .api-status.disconnected { background: rgba(239,68,68,0.15); color: var(--red); }
+
+        /* Tabs within pages */
+        .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+        .tab { padding: 10px 16px; font-size: 13px; font-weight: 600; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; }
+        .tab:hover { color: var(--text2); }
+        .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+        /* Inline help */
+        .help-text { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+        /* Empty state */
+        .empty-state { text-align: center; padding: 48px 20px; color: var(--text3); }
+        .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state h3 { font-size: 16px; color: var(--text2); margin-bottom: 4px; }
+
+        /* Mobile */
+        .mobile-bar { display: none; }
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 1000; transform: translateX(-100%); transition: transform 0.3s; }
+            .sidebar.open { transform: translateX(0); }
+            .mobile-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+            .mobile-bar button { background: none; border: none; color: var(--text); font-size: 20px; cursor: pointer; }
+            .mobile-bar span { font-weight: 700; color: var(--accent); }
+            .two-col, .three-col { grid-template-columns: 1fr; }
+            .format-grid { grid-template-columns: 1fr 1fr; }
+            .results-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+        /* Color palette picker */
+        .color-palette { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .color-swatch { width: 32px; height: 32px; border-radius: 8px; border: 2px solid var(--border); cursor: pointer; transition: all 0.15s; position: relative; }
+        .color-swatch:hover { transform: scale(1.1); }
+        .color-swatch.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+        .color-swatch input[type="color"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+        .color-swatch-add { background: var(--card2); display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text3); }
+
+        /* A/B toggle */
+        .toggle-row { display: flex; align-items: center; gap: 10px; }
+        .toggle { position: relative; width: 44px; height: 24px; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; inset: 0; background: var(--card2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: 0.2s; }
+        .toggle-slider::before { content: ''; position: absolute; height: 18px; width: 18px; left: 2px; bottom: 2px; background: var(--text3); border-radius: 50%; transition: 0.2s; }
+        .toggle input:checked + .toggle-slider { background: var(--accent); border-color: var(--accent); }
+        .toggle input:checked + .toggle-slider::before { transform: translateX(20px); background: white; }
+
+        /* Safe zone overlay preview */
+        .safe-zone-preview { position: relative; background: var(--card2); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+        .safe-zone-preview .sz-danger { background: rgba(239,68,68,0.25); position: absolute; }
+        .safe-zone-preview .sz-label { position: absolute; font-size: 9px; color: var(--red); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .safe-zone-preview .sz-safe { border: 1px dashed var(--green); position: absolute; border-radius: 4px; }
+        .safe-zone-preview .sz-safe-label { position: absolute; font-size: 9px; color: var(--green); font-weight: 600; }
+
+        /* Prompt history */
+        .saved-prompt { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 8px; transition: all 0.15s; }
+        .saved-prompt:hover { border-color: var(--accent); }
+        .saved-prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .saved-prompt-title { font-size: 13px; font-weight: 600; }
+        .saved-prompt-meta { font-size: 11px; color: var(--text3); }
+        .saved-prompt-text { font-size: 12px; color: var(--text2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .saved-prompt-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+        /* Industry chips */
+        .chip-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+        .chip { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--card2); cursor: pointer; transition: all 0.15s; }
+        .chip:hover { border-color: var(--border2); background: var(--hover); }
+        .chip.selected { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+
+        /* Auto-enhance indicator */
+        .enhance-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; background: rgba(6,182,212,0.15); color: var(--cyan); }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><span>&#127912;</span> Ad Generator</div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Configuracion</div>
+            <div class="nav-item active" data-page="config" onclick="goTo('config')">
+                <span class="icon">&#9881;</span> API Key
+            </div>
+            <div class="nav-section">Generador</div>
+            <div class="nav-item" data-page="generate" onclick="goTo('generate')">
+                <span class="icon">&#9889;</span> Generar Variantes
+            </div>
+            <div class="nav-item" data-page="batch" onclick="goTo('batch')">
+                <span class="icon">&#128259;</span> Lote (Batch)
+            </div>
+            <div class="nav-section">Resultados</div>
+            <div class="nav-item" data-page="gallery" onclick="goTo('gallery')">
+                <span class="icon">&#128444;</span> Galeria
+            </div>
+            <div class="nav-item" data-page="history" onclick="goTo('history')">
+                <span class="icon">&#128197;</span> Historial
+            </div>
+            <div class="nav-section">Herramientas</div>
+            <div class="nav-item" data-page="templates" onclick="goTo('templates')">
+                <span class="icon">&#128196;</span> Plantillas Prompt
+            </div>
+            <div class="nav-item" data-page="savedprompts" onclick="goTo('savedprompts')">
+                <span class="icon">&#11088;</span> Prompts Ganadores
+            </div>
+            <div class="nav-item" data-page="safezones" onclick="goTo('safezones')">
+                <span class="icon">&#128737;</span> Safe Zones
+            </div>
+        </nav>
+        <div class="sidebar-footer">Ad Generator v2.0<br>Powered by Gemini AI<br><span style="font-size:10px;color:var(--accent);">Pro Prompt Engine</span></div>
+    </aside>
+
+    <!-- Mobile bar -->
+    <div class="mobile-bar">
+        <button onclick="document.getElementById('sidebar').classList.toggle('open')">&#9776;</button>
+        <span>&#127912; Ad Generator</span>
+    </div>
+
+    <!-- Main content -->
+    <div class="main">
+        <div class="content">
+
+            <!-- CONFIG PAGE -->
+            <div class="page active" id="page-config">
+                <div class="page-header">
+                    <h1>Configuracion API</h1>
+                    <p>Conecta tu API Key de Google Gemini para generar imagenes</p>
+                </div>
+                <div class="card" style="max-width: 600px;">
+                    <div class="form-group">
+                        <label class="form-label">Gemini API Key</label>
+                        <div class="api-key-display">
+                            <input type="password" id="apiKey" placeholder="AIzaSy..." value="">
+                            <button class="btn btn-secondary btn-sm" onclick="toggleKeyVisibility()" title="Mostrar/Ocultar">&#128065;</button>
+                        </div>
+                        <p class="help-text">Obtene tu API key en <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--accent)">Google AI Studio</a></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Modelo</label>
+                        <select id="modelSelect">
+                            <option value="gemini-2.5-flash-image">Gemini 2.5 Flash Image - Rapido y eficiente</option>
+                            <option value="gemini-3.1-flash-image-preview">Gemini 3.1 Flash Image - Alta velocidad</option>
+                            <option value="gemini-3-pro-image-preview">Gemini 3 Pro Image - Maxima calidad</option>
+                            <option value="imagen-3.0-generate-002">Imagen 3 - Solo texto-a-imagen</option>
+                        </select>
+                        <p class="help-text">Gemini Flash/Pro generan y editan imagenes. Imagen 3 solo genera desde texto.</p>
+                    </div>
+                    <div style="display: flex; gap: 12px; align-items: center; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="saveConfig()">Guardar y Verificar</button>
+                        <span id="apiStatus"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GENERATE PAGE -->
+            <div class="page" id="page-generate">
+                <div class="page-header">
+                    <h1>Generar Variantes</h1>
+                    <p>Subi una imagen de referencia o describe el anuncio que queres generar</p>
+                </div>
+
+                <div class="two-col">
+                    <!-- Left: inputs -->
+                    <div>
+                        <!-- Formato -->
+                        <div class="card" style="margin-bottom: 16px;">
+                            <label class="form-label" style="margin-bottom: 12px;">Formato de salida</label>
+                            <div class="format-grid">
+                                <div class="format-card selected" data-format="feed" onclick="selectFormat(this)">
+                                    <div class="format-icon">&#128247;</div>
+                                    <div class="format-name">Feed</div>
+                                    <div class="format-size">1080 x 1080</div>
+                                </div>
+                                <div class="format-card" data-format="story" onclick="selectFormat(this)">
+                                    <div class="format-icon">&#128241;</div>
+                                    <div class="format-name">Historia</div>
+                                    <div class="format-size">1080 x 1920</div>
+                                </div>
+                                <div class="format-card" data-format="both" onclick="selectFormat(this)">
+                                    <div class="format-icon">&#128444;</div>
+                                    <div class="format-name">Ambos</div>
+                                    <div class="format-size">Feed + Historia</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tipo de variante -->
+                        <div class="card" style="margin-bottom: 16px;">
+                            <label class="form-label" style="margin-bottom: 12px;">Tipo de variante</label>
+                            <div class="type-grid">
+                                <div class="type-card selected" data-type="image" onclick="selectType(this)">
+                                    <div class="type-icon">&#128248;</div>
+                                    <div class="type-name">Imagen</div>
+                                </div>
+                                <div class="type-card" data-type="text" onclick="selectType(this)">
+                                    <div class="type-icon">&#128172;</div>
+                                    <div class="type-name">Texto</div>
+                                </div>
+                                <div class="type-card" data-type="both" onclick="selectType(this)">
+                                    <div class="type-icon">&#127912;</div>
+                                    <div class="type-name">Ambos</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upload -->
+                        <div class="card" style="margin-bottom: 16px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                                <label class="form-label" style="margin:0;">Subi el anuncio ganador de referencia</label>
+                                <button class="btn btn-secondary btn-sm" onclick="analyzeAdReference()" id="reanalyzeBtn" style="display:none;">&#128270; Re-analizar</button>
+                            </div>
+                            <div class="upload-zone" id="uploadZone">
+                                <input type="file" accept="image/*" multiple onchange="handleFiles(this.files)" id="fileInput">
+                                <div class="upload-icon">&#128228;</div>
+                                <div class="upload-text">Subi tu anuncio de referencia</div>
+                                <div class="upload-hint">La IA lo analiza y completa TODO el formulario automaticamente</div>
+                            </div>
+                            <div class="preview-grid" id="previewGrid"></div>
+                            <!-- Auto-analyze result (appears below preview) -->
+                            <div id="enhanceResult" style="display:none;margin-top:12px;padding:12px;background:var(--card2);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--text2);"></div>
+                        </div>
+
+                        <!-- Prompt -->
+                        <div class="card" style="margin-bottom: 16px;">
+                            <div class="form-group">
+                                <label class="form-label">Prompt / Descripcion del anuncio <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--cyan);">(se auto-completa al subir imagen)</span></label>
+                                <textarea id="promptInput" rows="4" placeholder="Se completa automaticamente al subir un anuncio de referencia. O escribi manualmente: Ej: Zapatillas deportivas sobre fondo urbano..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Texto del anuncio (para variantes de texto)</label>
+                                <input type="text" id="adText" placeholder="Ej: SALE 40% OFF - Solo este fin de semana">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Marca / Producto</label>
+                                <input type="text" id="brandName" placeholder="Ej: Sneaker Dieza">
+                            </div>
+                            <div class="two-col">
+                                <div class="form-group">
+                                    <label class="form-label">Cantidad de variantes</label>
+                                    <select id="variantCount">
+                                        <option value="1">1 variante</option>
+                                        <option value="2" selected>2 variantes</option>
+                                        <option value="3">3 variantes</option>
+                                        <option value="4">4 variantes</option>
+                                        <option value="5">5 variantes</option>
+                                        <option value="6">6 variantes</option>
+                                        <option value="7">7 variantes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Estilo</label>
+                                    <select id="styleSelect">
+                                        <option value="">Sin estilo especifico</option>
+                                        <option value="minimalist">Minimalista</option>
+                                        <option value="bold">Bold / Impactante</option>
+                                        <option value="elegant">Elegante / Premium</option>
+                                        <option value="urban">Urbano / Street</option>
+                                        <option value="neon">Neon / Futurista</option>
+                                        <option value="vintage">Vintage / Retro</option>
+                                        <option value="clean">Clean / Corporativo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Industry / Niche -->
+                            <div class="form-group">
+                                <label class="form-label">Industria / Nicho</label>
+                                <div class="chip-grid" id="industryChips">
+                                    <span class="chip selected" data-industry="" onclick="selectIndustry(this)">General</span>
+                                    <span class="chip" data-industry="fashion" onclick="selectIndustry(this)">Moda</span>
+                                    <span class="chip" data-industry="beauty" onclick="selectIndustry(this)">Belleza</span>
+                                    <span class="chip" data-industry="food" onclick="selectIndustry(this)">Food</span>
+                                    <span class="chip" data-industry="tech" onclick="selectIndustry(this)">Tech</span>
+                                    <span class="chip" data-industry="fitness" onclick="selectIndustry(this)">Fitness</span>
+                                    <span class="chip" data-industry="real_estate" onclick="selectIndustry(this)">Real Estate</span>
+                                    <span class="chip" data-industry="ecommerce" onclick="selectIndustry(this)">E-commerce</span>
+                                    <span class="chip" data-industry="automotive" onclick="selectIndustry(this)">Autos</span>
+                                    <span class="chip" data-industry="travel" onclick="selectIndustry(this)">Viajes</span>
+                                </div>
+                            </div>
+
+                            <!-- Custom Colors -->
+                            <div class="form-group">
+                                <label class="form-label">Paleta de colores (opcional)</label>
+                                <div class="color-palette" id="colorPalette">
+                                    <div class="color-swatch color-swatch-add" onclick="addColor()" title="Agregar color">+</div>
+                                </div>
+                                <p class="help-text">Agrega colores de tu marca. Se inyectan al prompt para mantener coherencia visual.</p>
+                            </div>
+
+                            <!-- Visual Format (100ads-style) -->
+                            <div class="form-group">
+                                <label class="form-label">Formato Creativo (estilo 100ads)</label>
+                                <select id="visualFormatSelect" onchange="applyVisualFormat(this.value)">
+                                    <option value="">Sin formato especifico (usar prompt libre)</option>
+                                    <option value="news">Noticiero (Breaking News)</option>
+                                    <option value="infographic">Infografia con CTA</option>
+                                    <option value="viral_hook">Hook Viral (Scroll-Stopper)</option>
+                                    <option value="before_after">Antes y Despues</option>
+                                    <option value="ugc">UGC (User Generated Content)</option>
+                                    <option value="meme_format">Meme / Relatable</option>
+                                    <option value="premium_product">Producto Premium (Studio)</option>
+                                    <option value="testimonial_card">Testimonio / Social Proof</option>
+                                </select>
+                                <p class="help-text">Selecciona un formato probado. Se inyecta automaticamente al prompt.</p>
+                            </div>
+
+                            <!-- CTA Button -->
+                            <div class="form-group">
+                                <label class="form-label">Texto del boton CTA (opcional)</label>
+                                <input type="text" id="ctaText" placeholder="Ej: COMPRAR AHORA, VER MAS, REGISTRATE GRATIS">
+                                <p class="help-text">Se agrega como boton visible en la imagen. Max 4 palabras.</p>
+                            </div>
+
+                            <!-- Prompt Enhancer Toggle -->
+                            <div class="form-group">
+                                <label class="form-label">Potenciador de Prompt con IA</label>
+                                <div class="toggle-row">
+                                    <label class="toggle">
+                                        <input type="checkbox" id="enhancePromptToggle" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                    <span style="font-size:13px;color:var(--text2);">Mejorar prompt automaticamente antes de generar</span>
+                                </div>
+                                <p class="help-text">Usa Gemini para optimizar tu prompt: texto legible (max 7 palabras), composicion publicitaria, prompt negativo automatico.</p>
+                            </div>
+
+                            <!-- A/B Mode & Safe Zones -->
+                            <div class="two-col">
+                                <div class="form-group">
+                                    <label class="form-label">Modo A/B Testing</label>
+                                    <div class="toggle-row">
+                                        <label class="toggle">
+                                            <input type="checkbox" id="abModeToggle">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <span style="font-size:13px;color:var(--text2);">Generar pares A/B con hooks diferentes</span>
+                                    </div>
+                                    <p class="help-text">Genera 2 versiones: una con hook de urgencia y otra aspiracional.</p>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Safe Zones de anuncios</label>
+                                    <div class="toggle-row">
+                                        <label class="toggle">
+                                            <input type="checkbox" id="safeZoneToggle" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <span style="font-size:13px;color:var(--text2);">Evitar zonas ocultas de UI</span>
+                                    </div>
+                                    <p class="help-text">Evita poner elementos en zonas tapadas por UI de Instagram/Meta.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Right: generation / preview -->
+                    <div>
+                        <div class="card" style="margin-bottom: 16px;">
+                            <div style="display:flex;gap:8px;margin-bottom:12px;">
+                                <button class="btn btn-primary" style="flex:1;" id="generateBtn" onclick="generateVariants()">
+                                    &#9889; Generar Variantes
+                                </button>
+                                <button class="btn btn-secondary" onclick="previewPrompt()" title="Ver prompt que se enviara a la API">&#128065; Ver Prompt</button>
+                            </div>
+                            <div id="promptPreviewBox" style="display:none;margin-bottom:12px;">
+                                <label class="form-label">Prompt que se enviara a Gemini:</label>
+                                <pre style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12px;line-height:1.5;max-height:300px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;color:var(--text2);font-family:'SF Mono',Menlo,monospace;"></pre>
+                                <p class="help-text" style="margin-top:6px;">Este es el prompt completo generado por el motor de prompts. Cada variante tendra instrucciones de diferenciacion adicionales.</p>
+                            </div>
+                            <div id="generationProgress" style="display:none;">
+                                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                                <div class="generation-status">
+                                    <p class="status-text" id="statusText">Preparando...</p>
+                                    <p class="status-count" id="statusCount">0 / 0</p>
+                                </div>
+                                <div id="batchQueue" style="margin-top: 16px;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Live preview -->
+                        <div class="card" id="livePreview" style="display:none;">
+                            <label class="form-label" style="margin-bottom: 12px;">Preview en tiempo real</label>
+                            <div id="liveResults" style="display: grid; gap: 12px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BATCH PAGE -->
+            <div class="page" id="page-batch">
+                <div class="page-header">
+                    <h1>Generacion por Lote</h1>
+                    <p>Genera multiples variantes de varios anuncios automaticamente</p>
+                </div>
+                <div class="card" style="margin-bottom: 16px; max-width: 800px;">
+                    <div class="form-group">
+                        <label class="form-label">Imagenes base</label>
+                        <div class="upload-zone" id="batchUploadZone">
+                            <input type="file" accept="image/*" multiple onchange="handleBatchFiles(this.files)">
+                            <div class="upload-icon">&#128228;</div>
+                            <div class="upload-text">Subi todas las imagenes base</div>
+                            <div class="upload-hint">Cada imagen generara variantes en los formatos seleccionados</div>
+                        </div>
+                        <div class="preview-grid" id="batchPreviewGrid"></div>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label class="form-label">Formatos</label>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+                                    <input type="checkbox" id="batchFeed" checked> Feed (1080x1080)
+                                </label>
+                                <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+                                    <input type="checkbox" id="batchStory" checked> Historia (1080x1920)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Variantes por imagen</label>
+                            <select id="batchVariantCount">
+                                <option value="1">1</option>
+                                <option value="2" selected>2</option>
+                                <option value="3">3</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Prompt base (se aplica a todas)</label>
+                        <textarea id="batchPrompt" rows="3" placeholder="Ej: Adaptar esta imagen de producto para anuncio de Instagram, manteniendo el producto como foco central..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Textos (uno por linea, se rotan entre variantes)</label>
+                        <textarea id="batchTexts" rows="3" placeholder="SALE 40% OFF&#10;NUEVA COLECCION&#10;ENVIO GRATIS"></textarea>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="batchGenerateBtn" onclick="generateBatch()">
+                        &#128259; Iniciar Generacion por Lote
+                    </button>
+                    <div id="batchProgress" style="display:none; margin-top: 16px;">
+                        <div class="progress-bar"><div class="progress-fill" id="batchProgressFill"></div></div>
+                        <p class="status-text" id="batchStatusText" style="text-align:center; margin-top:8px;">Procesando...</p>
+                        <div id="batchItemsQueue" style="margin-top: 12px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GALLERY PAGE -->
+            <div class="page" id="page-gallery">
+                <div class="page-header">
+                    <h1>Galeria</h1>
+                    <p>Todas tus imagenes generadas</p>
+                </div>
+                <div class="results-header">
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-secondary btn-sm" onclick="filterGallery('all')" id="filterAll">Todas</button>
+                        <button class="btn btn-secondary btn-sm" onclick="filterGallery('feed')" id="filterFeed">Feed</button>
+                        <button class="btn btn-secondary btn-sm" onclick="filterGallery('story')" id="filterStory">Story</button>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-primary btn-sm" onclick="downloadAllAsZip()">&#128230; Descargar ZIP</button>
+                        <button class="btn btn-secondary btn-sm" onclick="downloadAllGallery()">&#128229; Descargar Individual</button>
+                        <button class="btn btn-danger btn-sm" onclick="clearGallery()">&#128465; Limpiar</button>
+                    </div>
+                </div>
+                <div class="results-grid" id="galleryGrid">
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-icon">&#128444;</div>
+                        <h3>No hay imagenes todavia</h3>
+                        <p>Genera variantes para verlas aca</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HISTORY PAGE -->
+            <div class="page" id="page-history">
+                <div class="page-header">
+                    <h1>Historial</h1>
+                    <p>Registro de todas las generaciones realizadas</p>
+                </div>
+                <div id="historyList" style="max-width: 700px;">
+                    <div class="empty-state">
+                        <div class="empty-icon">&#128197;</div>
+                        <h3>Sin historial</h3>
+                        <p>Las generaciones apareceran aca</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TEMPLATES PAGE -->
+            <div class="page" id="page-templates">
+                <div class="page-header">
+                    <h1>Plantillas de Prompt</h1>
+                    <p>Prompts pre-armados para diferentes tipos de anuncios</p>
+                </div>
+                <div style="max-width: 700px;">
+                    <div class="form-group">
+                        <label class="form-label">Crear plantilla personalizada</label>
+                        <div style="display:flex; gap:8px; margin-bottom: 12px;">
+                            <input type="text" id="newTemplateName" placeholder="Nombre de la plantilla" style="flex:1;">
+                        </div>
+                        <textarea id="newTemplateText" rows="3" placeholder="Texto del prompt..."></textarea>
+                        <button class="btn btn-primary btn-sm" style="margin-top: 8px;" onclick="saveTemplate()">Guardar Plantilla</button>
+                    </div>
+                    <div class="form-label" style="margin: 20px 0 12px;">Plantillas disponibles</div>
+                    <div id="templatesList"></div>
+                </div>
+            </div>
+
+            <!-- SAVED PROMPTS PAGE -->
+            <div class="page" id="page-savedprompts">
+                <div class="page-header">
+                    <h1>Prompts Ganadores</h1>
+                    <p>Prompts que dieron buenos resultados. Guardalos para reutilizar.</p>
+                </div>
+                <div style="max-width:700px;">
+                    <div id="savedPromptsList">
+                        <div class="empty-state">
+                            <div class="empty-icon">&#11088;</div>
+                            <h3>Sin prompts guardados</h3>
+                            <p>Cuando generes una imagen que te guste, guardala como prompt ganador desde la galeria.</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger btn-sm" onclick="clearSavedPrompts()" style="margin-top:16px;">Limpiar todos</button>
+                </div>
+            </div>
+
+            <!-- SAFE ZONES PAGE -->
+            <div class="page" id="page-safezones">
+                <div class="page-header">
+                    <h1>Safe Zones de Anuncios</h1>
+                    <p>Zonas donde la UI de Instagram/Meta tapa contenido. El generador evita poner elementos criticos ahi.</p>
+                </div>
+                <div class="two-col" style="max-width:900px;">
+                    <div class="card">
+                        <label class="form-label" style="margin-bottom:12px;">Feed Post (1080x1080)</label>
+                        <div class="safe-zone-preview" style="width:100%;aspect-ratio:1;background:#1a1a2e;">
+                            <!-- Top: username/header -->
+                            <div class="sz-danger" style="top:0;left:0;right:0;height:14%;"></div>
+                            <div class="sz-label" style="top:2%;left:4%;">Nombre de usuario + header</div>
+                            <!-- Bottom: likes/caption -->
+                            <div class="sz-danger" style="bottom:0;left:0;right:0;height:18%;"></div>
+                            <div class="sz-label" style="bottom:2%;left:4%;">Likes, caption, comentarios</div>
+                            <!-- Safe area -->
+                            <div class="sz-safe" style="top:16%;left:5%;right:5%;bottom:20%;"></div>
+                            <div class="sz-safe-label" style="top:18%;left:7%;">ZONA SEGURA</div>
+                        </div>
+                        <p class="help-text" style="margin-top:8px;">
+                            <b>Top 14%:</b> Nombre de usuario, foto de perfil, tres puntos<br>
+                            <b>Bottom 18%:</b> Likes, caption preview, comentarios<br>
+                            <b>Laterales 5%:</b> Margen de seguridad general
+                        </p>
+                    </div>
+                    <div class="card">
+                        <label class="form-label" style="margin-bottom:12px;">Story / Reel (1080x1920)</label>
+                        <div class="safe-zone-preview" style="width:100%;aspect-ratio:9/16;background:#1a1a2e;">
+                            <!-- Top: status bar + username -->
+                            <div class="sz-danger" style="top:0;left:0;right:0;height:14%;"></div>
+                            <div class="sz-label" style="top:2%;left:4%;">Status bar + nombre usuario</div>
+                            <!-- Bottom: reply bar + swipe up + home indicator -->
+                            <div class="sz-danger" style="bottom:0;left:0;right:0;height:20%;"></div>
+                            <div class="sz-label" style="bottom:8%;left:4%;">Reply bar + swipe up</div>
+                            <div class="sz-label" style="bottom:2%;left:4%;">Home indicator</div>
+                            <!-- Right side: story icons -->
+                            <div class="sz-danger" style="top:14%;right:0;width:12%;bottom:20%;"></div>
+                            <div class="sz-label" style="top:30%;right:1%;writing-mode:vertical-lr;font-size:8px;">Iconos</div>
+                            <!-- Safe area -->
+                            <div class="sz-safe" style="top:16%;left:5%;right:14%;bottom:22%;"></div>
+                            <div class="sz-safe-label" style="top:18%;left:7%;">ZONA SEGURA</div>
+                        </div>
+                        <p class="help-text" style="margin-top:8px;">
+                            <b>Top 14%:</b> Barra de estado, foto de perfil, nombre, tiempo<br>
+                            <b>Bottom 20%:</b> Barra de respuesta, "Enviar mensaje", swipe up, home indicator<br>
+                            <b>Derecha 12%:</b> Iconos de like, compartir, repost, opciones<br>
+                            <b>Izquierda 5%:</b> Margen de seguridad
+                        </p>
+                    </div>
+                </div>
+                <div class="card" style="max-width:900px;margin-top:16px;">
+                    <label class="form-label">Zonas adicionales por formato de anuncio</label>
+                    <p class="help-text" style="margin-top:4px;">
+                        <b>Meta Ads (Feed):</b> Botones "Learn More" / "Shop Now" tapan el 12% inferior. Texto "Sponsored" en el header.<br>
+                        <b>Meta Ads (Story):</b> CTA swipe-up ocupa el 15% inferior. "Sponsored" arriba con el nombre.<br>
+                        <b>Reels:</b> Descripcion y audio ocupan el 25% inferior derecho. Iconos de interaccion en el lateral derecho.<br>
+                        <b>Regla general:</b> Mantener todo contenido critico en el 60-65% central de la imagen.
+                    </p>
+                </div>
+            </div>
+
+        </div><!-- /content -->
+    </div><!-- /main -->
+</div><!-- /app -->
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+    apiKey: localStorage.getItem('gemini_api_key') || '',
+    model: localStorage.getItem('gemini_model') || 'gemini-2.5-flash-image',
+    format: 'feed',
+    variantType: 'image',
+    industry: '',
+    customColors: JSON.parse(localStorage.getItem('ad_custom_colors') || '[]'),
+    abMode: false,
+    safeZones: true,
+    analyzing: false,
+    enhanceData: null,       // cached ad analysis
+    enhancePrompts: true,    // 2-step prompt enhancement
+    visualFormat: '',        // selected visual format template
+    uploadedImages: [],       // { file, dataUrl, base64 }
+    batchImages: [],
+    gallery: JSON.parse(localStorage.getItem('ad_gallery') || '[]'),
+    history: JSON.parse(localStorage.getItem('ad_history') || '[]'),
+    templates: JSON.parse(localStorage.getItem('ad_templates') || 'null') || getDefaultTemplates(),
+    savedPrompts: JSON.parse(localStorage.getItem('ad_saved_prompts') || '[]'),
+    generating: false
+};
+
+function getDefaultTemplates() {
+    return [
+        { name: 'Hero Product Shot', text: 'Professional hero product shot: product floating on seamless gradient background with studio rim lighting and soft shadow beneath. 85mm portrait lens rendering, shallow depth of field on background, tack-sharp product detail. Clean, minimal, premium feel. Apple-level product photography.' },
+        { name: 'Lifestyle Context', text: 'Aspirational lifestyle scene: real person naturally using/holding the product in a bright, beautifully styled environment (modern apartment, sunlit cafe, urban rooftop). Candid editorial photography feel, natural golden-hour window light, bokeh background. Authentic UGC-meets-editorial aesthetic. Warm, inviting, relatable.' },
+        { name: 'Flash Sale / Promo', text: 'High-impact promotional ad: bold geometric background with dynamic diagonal elements. Large, unmissable sale text as the hero. Countdown urgency feel. Color-blocked sections with high contrast. Retail advertising style - designed to stop the scroll and create urgency. Red/black/white or brand-aligned power palette.' },
+        { name: 'Nueva Coleccion', text: 'Premium collection launch: editorial fashion photography aesthetic. Product arranged in artful flat-lay or styled vignette on textured surface (marble, linen, dark wood). Overhead or 45-degree angle. Complementary props that tell the brand story. Moody directional lighting. Sophisticated muted palette with one accent color. Vogue/editorial quality.' },
+        { name: 'Story con CTA', text: 'Vertical story ad optimized for swipe-up: immersive edge-to-edge design. Product hero in center with dynamic motion blur or particle effects suggesting action. Bold headline upper third, glowing CTA button lower third. Gradient overlay for text readability. Energetic, modern, designed for 3-second engagement.' },
+        { name: 'Before/After', text: 'Split Screen Comparison showing transformation. LEFT SIDE: Desaturated, chaotic, sad, blue-tones showing the problem state. RIGHT SIDE: Bright, vibrant, organized, happy, high saturation showing the solution. A clear vertical white dividing line in the center. Visual storytelling of a dramatic transformation. Photorealistic 8k.' },
+        { name: 'Testimonial / Social Proof', text: 'Clean testimonial card design. Large 5-star rating at top. Customer quote in elegant serif typography on clean white or cream background. Small circular customer photo. Brand logo subtle at bottom. Trust-building design with warm accent colors. Professional, credible, conversion-focused.' },
+        { name: 'Minimalista Premium', text: 'Ultra-premium product photography. Single product on dark gradient background with dramatic volumetric lighting from above. Visible light rays and subtle particle effects. Reflective surface beneath product. Shot on Phase One IQ4, 150mm lens, f/8. Deep blacks, selective highlights on product edges.' },
+        { name: 'Noticiero (Breaking News)', text: 'Cinematic News Anchor Style. A hyper-realistic professional news presenter sitting at a modern glass desk in a high-tech TV studio. Urgent news lower-third graphic (Red and White) to hold the requested text. Bright studio lighting, 8k resolution, depth of field behind the anchor. Urgent expression. TV Broadcast Quality.' },
+        { name: 'Hook Viral (Scroll-Stopper)', text: 'Viral Social Media Hook Style. Massive, bold typography overlay taking up 50% of the screen with scroll-stopping energy. High contrast (Yellow on Black, or Red on White). Visual focus on a shocking or curiosity-inducing element. Facial expression of surprise/shock. Youtube Thumbnail / TikTok Cover aesthetic.' },
+        { name: 'UGC Authentico', text: 'Authentic User-Generated Content style. Natural smartphone-quality photo of a real person using the product. Casual, unpolished but well-lit. Home or everyday environment. Genuine satisfaction expression. Slightly imperfect framing for authenticity. Instagram story repost aesthetic.' },
+        { name: 'Infografia con CTA', text: 'High-Conversion Infographic Style. Clean, structured layout with 60% text coverage. Clear bullet points with icons. Prominent action button with persuasive text. Professional design, soft drop shadows, high legibility sans-serif fonts. Direct response marketing aesthetic.' }
+    ];
+}
+
+// ============================================================
+// VISUAL FORMAT TEMPLATES (100ads-style creative formats)
+// ============================================================
+const VISUAL_FORMATS = {
+    news: {
+        name: 'Noticiero (Breaking News)',
+        prompt: 'Cinematic News Anchor Style. A hyper-realistic professional news presenter sitting at a modern glass desk in a high-tech TV studio. Urgent news lower-third graphic (Red and White) to hold the requested text. Bright studio lighting, 8k resolution, depth of field behind the anchor. The anchor is looking directly at the camera with a serious, urgent expression. TV Broadcast Quality.'
+    },
+    infographic: {
+        name: 'Infografia con CTA',
+        prompt: 'High-Conversion Infographic Style. Clean, structured layout with 60% text coverage. Use clear bullet points with icons. Include a prominent action button with persuasive text. Professional design, soft drop shadows, high legibility sans-serif fonts. Direct response marketing aesthetic.'
+    },
+    viral_hook: {
+        name: 'Hook Viral (Scroll-Stopper)',
+        prompt: 'Viral Social Media Hook Style. Massive, bold typography overlay taking up 50% of the screen with scroll-stopping energy. High contrast (Yellow on Black, or Red on White). The visual focus is on a shocking or curiosity-inducing element. Facial expression of surprise/shock. Youtube Thumbnail / TikTok Cover aesthetic. Minimal body text, just the HEADLINE.'
+    },
+    before_after: {
+        name: 'Antes y Despues',
+        prompt: 'Split Screen Comparison showing transformation. LEFT SIDE: Desaturated, chaotic, sad, blue-tones showing the problem state. RIGHT SIDE: Bright, vibrant, organized, happy, high saturation showing the solution. A clear vertical white dividing line in the center. Visual storytelling of a dramatic transformation. Photorealistic 8k. Do NOT write any text labels on either side of the split.'
+    },
+    ugc: {
+        name: 'UGC (User Generated Content)',
+        prompt: 'Authentic User-Generated Content style. Natural smartphone-quality photo of a real person using/showing the product. Casual, unpolished but well-lit. Home or everyday environment. Genuine facial expression of satisfaction. Slightly imperfect framing that feels authentic. Instagram story repost aesthetic.'
+    },
+    meme_format: {
+        name: 'Meme / Relatable',
+        prompt: 'Internet meme format with relatable humor. Bold Impact font text at top and bottom. Exaggerated facial expression or reaction image in center. High contrast, slightly compressed quality for authentic meme feel. Social media native, designed for shares and comments. Humor-driven engagement.'
+    },
+    premium_product: {
+        name: 'Producto Premium (Studio)',
+        prompt: 'Ultra-premium product photography. Single product on dark gradient background with dramatic volumetric lighting from above. Visible light rays and subtle particle effects. Reflective surface beneath product. Luxury fragrance/tech ad quality. Shot on Phase One IQ4, 150mm lens, f/8. Deep blacks, selective highlights on product edges. No text.'
+    },
+    testimonial_card: {
+        name: 'Testimonio / Social Proof',
+        prompt: 'Clean testimonial card design. Large 5-star rating at top. Customer quote in elegant serif typography on clean white or cream background. Small circular customer photo. Brand logo subtle at bottom. Trust-building design with warm accent colors. Professional, credible, conversion-focused.'
+    }
+};
+
+// Init
+if (state.apiKey) {
+    document.getElementById('apiKey').value = state.apiKey;
+}
+document.getElementById('modelSelect').value = state.model;
+renderTemplates();
+renderColorPalette();
+renderSavedPrompts();
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goTo(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+    document.getElementById('sidebar').classList.remove('open');
+    if (page === 'gallery') renderGallery();
+    if (page === 'history') renderHistory();
+    if (page === 'savedprompts') renderSavedPrompts();
+}
+
+// ============================================================
+// CONFIG
+// ============================================================
+function saveConfig() {
+    const key = document.getElementById('apiKey').value.trim();
+    const model = document.getElementById('modelSelect').value;
+    if (!key) { toast('Ingresa una API key', 'error'); return; }
+    state.apiKey = key;
+    state.model = model;
+    localStorage.setItem('gemini_api_key', key);
+    localStorage.setItem('gemini_model', model);
+    verifyApiKey(key, model);
+}
+
+async function verifyApiKey(key, model) {
+    const statusEl = document.getElementById('apiStatus');
+    statusEl.innerHTML = '<span class="spinner"></span>';
+    try {
+        let url;
+        if (model.startsWith('imagen')) {
+            url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:predict?key=${key}`;
+            // Just check if model is accessible
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}?key=${key}`);
+            if (r.ok) {
+                statusEl.innerHTML = '<span class="api-status connected">&#10003; Conectado</span>';
+                toast('API configurada correctamente', 'success');
+            } else {
+                throw new Error('Invalid key');
+            }
+        } else {
+            url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+            const r = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: 'Say OK' }] }] })
+            });
+            if (r.ok) {
+                statusEl.innerHTML = '<span class="api-status connected">&#10003; Conectado</span>';
+                toast('API configurada correctamente', 'success');
+            } else {
+                const err = await r.json();
+                throw new Error(err.error?.message || 'Error');
+            }
+        }
+    } catch (e) {
+        statusEl.innerHTML = '<span class="api-status disconnected">&#10007; Error</span>';
+        toast('Error: ' + e.message, 'error');
+    }
+}
+
+function toggleKeyVisibility() {
+    const inp = document.getElementById('apiKey');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+// ============================================================
+// FORMAT & TYPE SELECTORS
+// ============================================================
+function selectFormat(el) {
+    document.querySelectorAll('.format-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.format = el.dataset.format;
+}
+
+function selectType(el) {
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.variantType = el.dataset.type;
+}
+
+// ============================================================
+// FILE UPLOAD
+// ============================================================
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+
+function handleFiles(files) {
+    Array.from(files).forEach(file => {
+        if (file.size > 4 * 1024 * 1024) { toast('Archivo muy grande: ' + file.name, 'error'); return; }
+        const reader = new FileReader();
+        reader.onload = e => {
+            const dataUrl = e.target.result;
+            const base64 = dataUrl.split(',')[1];
+            state.uploadedImages.push({ file, dataUrl, base64, mimeType: file.type });
+            renderPreviews();
+            // Auto-analyze the first uploaded image
+            if (state.uploadedImages.length === 1 && state.apiKey) {
+                analyzeAdReference();
+            }
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function renderPreviews() {
+    const grid = document.getElementById('previewGrid');
+    grid.innerHTML = state.uploadedImages.map((img, i) =>
+        `<div class="preview-item">
+            <img src="${img.dataUrl}" alt="">
+            <button class="remove-btn" onclick="removeImage(${i})">&times;</button>
+        </div>`
+    ).join('');
+    // Show/hide re-analyze button
+    const btn = document.getElementById('reanalyzeBtn');
+    if (btn) btn.style.display = state.uploadedImages.length > 0 ? 'inline-flex' : 'none';
+}
+
+function removeImage(i) {
+    state.uploadedImages.splice(i, 1);
+    state.enhanceData = null; // clear auto-enhance cache
+    document.getElementById('enhanceResult').style.display = 'none';
+    renderPreviews();
+}
+
+// Batch upload
+function handleBatchFiles(files) {
+    Array.from(files).forEach(file => {
+        if (file.size > 4 * 1024 * 1024) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            state.batchImages.push({ file, dataUrl: e.target.result, base64: e.target.result.split(',')[1], mimeType: file.type });
+            renderBatchPreviews();
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function renderBatchPreviews() {
+    const grid = document.getElementById('batchPreviewGrid');
+    grid.innerHTML = state.batchImages.map((img, i) =>
+        `<div class="preview-item">
+            <img src="${img.dataUrl}" alt="">
+            <button class="remove-btn" onclick="state.batchImages.splice(${i},1);renderBatchPreviews()">&times;</button>
+        </div>`
+    ).join('');
+}
+
+// ============================================================
+// INDUSTRY SELECTOR
+// ============================================================
+function selectIndustry(el) {
+    document.querySelectorAll('#industryChips .chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.industry = el.dataset.industry;
+}
+
+// ============================================================
+// COLOR PALETTE
+// ============================================================
+function renderColorPalette() {
+    const container = document.getElementById('colorPalette');
+    container.innerHTML = state.customColors.map((c, i) =>
+        `<div class="color-swatch" style="background:${c};" title="${c}" onclick="removeColor(${i})">
+        </div>`
+    ).join('') + `<div class="color-swatch color-swatch-add" title="Agregar color">+<input type="color" onchange="addColorValue(this.value)"></div>`;
+}
+
+function addColor() {} // handled by input inside swatch
+
+function addColorValue(hex) {
+    if (state.customColors.length >= 6) { toast('Maximo 6 colores', 'error'); return; }
+    state.customColors.push(hex);
+    localStorage.setItem('ad_custom_colors', JSON.stringify(state.customColors));
+    renderColorPalette();
+}
+
+function removeColor(i) {
+    state.customColors.splice(i, 1);
+    localStorage.setItem('ad_custom_colors', JSON.stringify(state.customColors));
+    renderColorPalette();
+}
+
+// ============================================================
+// TOGGLE LISTENERS
+// ============================================================
+document.getElementById('abModeToggle').addEventListener('change', e => { state.abMode = e.target.checked; });
+document.getElementById('safeZoneToggle').addEventListener('change', e => { state.safeZones = e.target.checked; });
+document.getElementById('enhancePromptToggle').addEventListener('change', e => { state.enhancePrompts = e.target.checked; });
+
+function applyVisualFormat(formatId) {
+    state.visualFormat = formatId;
+    if (formatId && VISUAL_FORMATS[formatId]) {
+        const currentPrompt = document.getElementById('promptInput').value;
+        if (!currentPrompt || confirm('Reemplazar el prompt actual con el formato seleccionado?')) {
+            document.getElementById('promptInput').value = VISUAL_FORMATS[formatId].prompt;
+        }
+    }
+}
+
+// ============================================================
+// AUTO-ANALYZE: Read the reference ad and fill all fields
+// ============================================================
+async function analyzeAdReference() {
+    if (state.uploadedImages.length === 0 || !state.apiKey) return;
+    if (state.analyzing) return;
+    state.analyzing = true;
+    state.enhanceData = null; // clear cache for fresh analysis
+
+    const resultEl = document.getElementById('enhanceResult');
+    resultEl.style.display = 'block';
+    resultEl.innerHTML = `<div style="display:flex;align-items:center;gap:8px;">
+        <span class="spinner" style="width:16px;height:16px;"></span>
+        <span>Analizando anuncio de referencia con IA... Completando formulario automaticamente.</span>
+    </div>`;
+
+    try {
+        const img = state.uploadedImages[0];
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.apiKey}`;
+
+        const body = {
+            contents: [{
+                parts: [
+                    { inlineData: { mimeType: img.mimeType, data: img.base64 } },
+                    { text: `You are an expert advertising analyst. Analyze this ad/product image in detail and return a JSON object with ALL of these fields. Be very specific and creative:
+
+{
+  "prompt": "A detailed creative brief describing how to recreate and improve this ad. Describe the scene, composition, lighting, props, background, visual style, and mood in rich detail. Write it as instructions for an AI image generator to produce a similar but improved version. 3-5 sentences in English.",
+  "ad_text": "The main text/headline visible in the ad. If no text is visible, suggest a compelling short headline (max 8 words) for this product/service.",
+  "brand": "The brand name visible in the image. If not visible, write 'unknown'.",
+  "industry": "One of exactly these values: fashion, beauty, food, tech, fitness, real_estate, ecommerce, automotive, travel. Pick the closest match.",
+  "style": "One of exactly these values: minimalist, bold, elegant, urban, neon, vintage, clean. Pick the closest match to the ad's visual style.",
+  "dominant_colors": ["#hex1", "#hex2", "#hex3", "#hex4"],
+  "product": "What specific product or service is being advertised",
+  "mood": "The emotional mood of the ad (e.g. energetic, luxurious, warm, bold, playful)",
+  "target_audience": "Who this ad is targeting (demographics, interests)",
+  "background_type": "Type of background used (studio, lifestyle, outdoor, gradient, abstract, etc)",
+  "suggested_angle": "The best advertising/selling angle for this product",
+  "key_features": ["feature1", "feature2", "feature3"],
+  "improvement_tips": "1-2 sentences on how to make this ad even more effective for social media"
+}
+
+Return ONLY valid JSON, no markdown, no backticks.` }
+                ]
+            }]
+        };
+
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await r.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+        const jsonMatch = text.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+            const analysis = JSON.parse(jsonMatch[0]);
+            state.enhanceData = analysis;
+
+            // === AUTO-FILL ALL FORM FIELDS ===
+
+            // 1. Prompt
+            if (analysis.prompt) {
+                document.getElementById('promptInput').value = analysis.prompt;
+            }
+
+            // 2. Ad text
+            if (analysis.ad_text && analysis.ad_text.toLowerCase() !== 'unknown') {
+                document.getElementById('adText').value = analysis.ad_text;
+            }
+
+            // 3. Brand
+            if (analysis.brand && analysis.brand.toLowerCase() !== 'unknown') {
+                document.getElementById('brandName').value = analysis.brand;
+            }
+
+            // 4. Industry chip
+            if (analysis.industry) {
+                const industryMap = { fashion:'fashion', beauty:'beauty', food:'food', tech:'tech', fitness:'fitness', real_estate:'real_estate', ecommerce:'ecommerce', automotive:'automotive', travel:'travel' };
+                const ind = industryMap[analysis.industry.toLowerCase()] || '';
+                if (ind) {
+                    const chip = document.querySelector(`#industryChips .chip[data-industry="${ind}"]`);
+                    if (chip) { selectIndustry(chip); }
+                }
+            }
+
+            // 5. Style select
+            if (analysis.style) {
+                const styleMap = { minimalist:'minimalist', bold:'bold', elegant:'elegant', urban:'urban', neon:'neon', vintage:'vintage', clean:'clean' };
+                const st = styleMap[analysis.style.toLowerCase()];
+                if (st) {
+                    document.getElementById('styleSelect').value = st;
+                }
+            }
+
+            // 6. Colors
+            if (analysis.dominant_colors && analysis.dominant_colors.length > 0) {
+                state.customColors = analysis.dominant_colors.slice(0, 6);
+                localStorage.setItem('ad_custom_colors', JSON.stringify(state.customColors));
+                renderColorPalette();
+            }
+
+            // Show analysis summary
+            resultEl.innerHTML = `
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                    <span class="enhance-badge">&#10024; Analisis completado - Formulario auto-completado</span>
+                </div>
+                <div style="font-size:12px;line-height:1.7;color:var(--text2);">
+                    <b>Producto:</b> ${analysis.product || '-'}<br>
+                    <b>Mood:</b> ${analysis.mood || '-'}<br>
+                    <b>Audiencia:</b> ${analysis.target_audience || '-'}<br>
+                    <b>Colores:</b> ${(analysis.dominant_colors || []).map(c => `<span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:${c};vertical-align:middle;margin:0 2px;border:1px solid var(--border);"></span>`).join('')}<br>
+                    <b>Angulo sugerido:</b> ${analysis.suggested_angle || '-'}<br>
+                    ${analysis.improvement_tips ? `<b>Tips de mejora:</b> ${analysis.improvement_tips}` : ''}
+                </div>
+                <p class="help-text" style="margin-top:8px;color:var(--accent);">Todos los campos fueron completados. Edita lo que quieras antes de generar.</p>
+            `;
+
+            toast('Anuncio analizado - formulario completado', 'success');
+        } else {
+            throw new Error('No se pudo parsear la respuesta');
+        }
+    } catch (e) {
+        resultEl.innerHTML = `<span style="color:var(--red);">Error al analizar: ${e.message}</span>`;
+        toast('Error al analizar imagen', 'error');
+    }
+    state.analyzing = false;
+}
+
+// Legacy compat
+async function autoEnhanceImage() {
+    if (state.enhanceData) return state.enhanceData;
+    if (state.uploadedImages.length > 0 && state.apiKey) {
+        await analyzeAdReference();
+    }
+    return state.enhanceData;
+}
+
+// ============================================================
+// SAVED PROMPTS (Winning Prompts)
+// ============================================================
+function saveWinningPrompt(prompt, format, style) {
+    state.savedPrompts.unshift({
+        id: Date.now(),
+        prompt,
+        format,
+        style,
+        date: new Date().toLocaleString()
+    });
+    localStorage.setItem('ad_saved_prompts', JSON.stringify(state.savedPrompts));
+    toast('Prompt guardado como ganador', 'success');
+}
+
+function renderSavedPrompts() {
+    const container = document.getElementById('savedPromptsList');
+    if (!container) return;
+    if (state.savedPrompts.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">&#11088;</div><h3>Sin prompts guardados</h3><p>Guarda prompts ganadores desde la galeria</p></div>`;
+        return;
+    }
+    container.innerHTML = state.savedPrompts.map((sp, i) => `
+        <div class="saved-prompt">
+            <div class="saved-prompt-header">
+                <span class="saved-prompt-title">&#11088; Prompt #${state.savedPrompts.length - i}</span>
+                <span class="saved-prompt-meta">${sp.date}</span>
+            </div>
+            <div class="saved-prompt-text">${sp.prompt}</div>
+            <div class="saved-prompt-actions">
+                <button class="btn btn-primary btn-sm" onclick="useSavedPrompt(${i})">Usar</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteSavedPrompt(${i})">Eliminar</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function useSavedPrompt(i) {
+    const sp = state.savedPrompts[i];
+    document.getElementById('promptInput').value = sp.prompt;
+    goTo('generate');
+    toast('Prompt cargado', 'info');
+}
+
+function deleteSavedPrompt(i) {
+    state.savedPrompts.splice(i, 1);
+    localStorage.setItem('ad_saved_prompts', JSON.stringify(state.savedPrompts));
+    renderSavedPrompts();
+}
+
+function clearSavedPrompts() {
+    state.savedPrompts = [];
+    localStorage.setItem('ad_saved_prompts', '[]');
+    renderSavedPrompts();
+}
+
+// ============================================================
+// ZIP EXPORT
+// ============================================================
+async function downloadAllAsZip() {
+    if (state.gallery.length === 0) { toast('No hay imagenes para exportar', 'error'); return; }
+    toast('Preparando ZIP...', 'info');
+
+    // Simple ZIP implementation using JSZip-like approach (manual)
+    // We'll use a lightweight approach: create blobs and trigger individual downloads grouped
+    // For a real ZIP we load JSZip dynamically
+    try {
+        if (typeof JSZip === 'undefined') {
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+            document.head.appendChild(script);
+            await new Promise((resolve, reject) => {
+                script.onload = resolve;
+                script.onerror = () => reject(new Error('No se pudo cargar JSZip'));
+            });
+        }
+
+        const zip = new JSZip();
+        const feedFolder = zip.folder('feed_1080x1080');
+        const storyFolder = zip.folder('story_1080x1920');
+
+        for (let i = 0; i < state.gallery.length; i++) {
+            const img = state.gallery[i];
+            const b64 = img.url.split(',')[1];
+            const fileName = `ad_${img.format}_${i + 1}.png`;
+            const folder = img.format === 'story' ? storyFolder : feedFolder;
+            folder.file(fileName, b64, { base64: true });
+        }
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `ad_creatives_${new Date().toISOString().split('T')[0]}.zip`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        toast(`ZIP descargado con ${state.gallery.length} imagenes`, 'success');
+    } catch (e) {
+        toast('Error al crear ZIP: ' + e.message, 'error');
+        // Fallback: download individually
+        downloadAllGallery();
+    }
+}
+
+// ============================================================
+// GENERATION
+// ============================================================
+function getDimensions(format) {
+    if (format === 'feed') return { w: 1080, h: 1080, label: 'Feed 1080x1080' };
+    if (format === 'story') return { w: 1080, h: 1920, label: 'Story 1080x1920' };
+    return null;
+}
+
+// ============================================================
+// PROMPT BRAIN - Expert Ad Creative Prompt Engine
+// ============================================================
+const AD_PROMPT_BRAIN = {
+
+    // Master system prompt that wraps every generation
+    systemContext: `You are an elite advertising art director and graphic designer creating scroll-stopping social media ad creatives. Every image you produce must meet commercial production standards: perfect composition, professional lighting, brand-safe colors, and clear visual hierarchy. Think like a top creative agency producing assets for a premium brand campaign.`,
+
+    // Style libraries with detailed photographic/design language
+    styles: {
+        minimalist: {
+            look: 'Clean minimalist design with generous negative space, restrained color palette (max 3 colors), geometric precision. Shot on medium format digital, sharp focus throughout.',
+            lighting: 'Soft, even studio lighting with subtle gradient shadows. Clean white or light neutral background.',
+            composition: 'Rule of thirds with product at power point. Ample breathing room around subject.',
+            typography: 'Thin sans-serif typeface, lowercase, wide letter-spacing, subtle color contrast.'
+        },
+        bold: {
+            look: 'High-impact graphic design with saturated colors, bold geometry, dynamic visual tension. Strong visual weight distribution.',
+            lighting: 'High-contrast directional lighting, deep shadows, dramatic rim lights.',
+            composition: 'Asymmetric dynamic layout, diagonal lines creating movement. Product prominent, filling 40-60% of frame.',
+            typography: 'Extra-bold condensed sans-serif, uppercase, large scale, high contrast against background.'
+        },
+        elegant: {
+            look: 'Premium luxury aesthetic. Muted sophisticated palette (champagne, charcoal, ivory, deep navy). Refined textures like marble, silk, brushed metal. High-end fragrance/fashion advertising photography.',
+            lighting: 'Rembrandt lighting with soft fill. Warm golden accents. Subtle specular highlights on surfaces.',
+            composition: 'Centered or golden ratio placement. Layered depth with foreground elements soft-focused.',
+            typography: 'Elegant serif typeface (Didot/Bodoni style), refined thin weight, generous tracking.'
+        },
+        urban: {
+            look: 'Raw urban streetwear aesthetic. Concrete textures, asphalt, graffiti walls, industrial elements. Shot on 35mm film, Kodak Portra 800 color rendering, slight grain.',
+            lighting: 'Natural city light mixed with neon signage. Hard shadows from overhead sources. Golden hour side-light.',
+            composition: 'Environmental wide shot with product contextually placed. Layered urban depth.',
+            typography: 'Stencil or impact grotesque typeface, distressed edges, spray-paint texture overlay.'
+        },
+        neon: {
+            look: 'Cyberpunk-futuristic with neon glows (electric blue, hot pink, toxic green) against deep black or dark navy. Reflective wet surfaces, chrome elements. Blade Runner aesthetic.',
+            lighting: 'Neon rim lighting from multiple colored sources. Volumetric light through haze. Specular reflections on wet ground.',
+            composition: 'Cinematic widescreen framing adapted to format. Product backlit with neon halo effect.',
+            typography: 'Futuristic sans-serif with neon glow effect, chromatic aberration on edges.'
+        },
+        vintage: {
+            look: 'Nostalgic retro aesthetic inspired by 1970s advertising. Warm analog tones (amber, burnt orange, cream, avocado). Film grain, slight vignette, faded blacks. Shot on Kodachrome 64.',
+            lighting: 'Warm tungsten key light with soft natural fill. Lens flare and light leaks.',
+            composition: 'Classic centered product composition with decorative border elements or sunburst patterns.',
+            typography: 'Retro display typeface (Cooper Black, groovy scripts), warm colors, retro badge/emblem layout.'
+        },
+        clean: {
+            look: 'Modern corporate-professional design. Crisp, structured, trustworthy. Blue-white-gray palette with one accent color. Apple/Google-level design polish.',
+            lighting: 'Bright, even, shadowless product lighting. Clean infinite white or soft gradient background.',
+            composition: 'Structured grid layout, generous padding, clear visual hierarchy with Z-pattern eye flow.',
+            typography: 'Modern geometric sans-serif (like Inter/Helvetica Neue), medium weight, clean hierarchy.'
+        }
+    },
+
+    // Format-specific composition rules
+    formatRules: {
+        feed: {
+            ratio: '1:1 square',
+            dimensions: '1080x1080px',
+            platform: 'Instagram feed post',
+            composition: 'Center-weighted composition optimized for square frame. Key message in top 60% of image (visible without expanding). Thumb-stopping visual hook. Safe zone: keep critical elements 80px from edges.',
+            textPlacement: 'Primary headline centered or top-third. Supporting text below product. Brand mark bottom-right or bottom-center.',
+            bestPractices: 'Design for mobile-first viewing at small size. High contrast ensures readability at thumbnail scale. Single focal point, avoid clutter.'
+        },
+        story: {
+            ratio: '9:16 vertical',
+            dimensions: '1080x1920px',
+            platform: 'Instagram story / Reel cover',
+            composition: 'Full vertical layout optimized for mobile screen. Top 20% and bottom 15% are UI overlay zones (avoid critical content). Hero content in center 65% of frame. Vertical flow guides eye top-to-bottom.',
+            textPlacement: 'Headline in upper third (below status bar safe zone). Product/hero image center. CTA button or swipe-up prompt in lower third (above home indicator).',
+            bestPractices: 'Immersive edge-to-edge design. Use vertical leading lines. Bold scale contrast between elements. Design for 3-second attention window.'
+        }
+    },
+
+    // Variant type creative directions
+    variantDirections: {
+        text: {
+            focus: 'Typography-driven ad creative where text IS the hero element.',
+            instructions: `The text must be the dominant visual element, occupying at least 40% of the visual weight. Render text with perfect clarity, zero spelling errors, and professional typographic treatment. Use text hierarchy: primary headline large and bold, secondary text smaller and lighter. Background should complement and not compete with text readability. Add subtle graphic elements (shapes, lines, gradients) that frame and enhance the typography.`
+        },
+        image: {
+            focus: 'Visual-driven ad where the product/lifestyle image is the hero.',
+            instructions: `Create a photorealistic, commercially viable product or lifestyle image. Quality level: high-end advertising photography suitable for a major brand campaign. Lighting should be cinematic and intentional. Colors should be vibrant but not oversaturated. Depth of field should draw focus to the subject. Include contextual elements that tell a story and evoke desire/aspiration. No text overlay unless brand watermark.`
+        },
+        both: {
+            focus: 'Balanced ad creative combining strong imagery with clear text messaging.',
+            instructions: `Create a professional ad that balances impactful imagery with readable text. Image should occupy 60% visual weight, text 40%. Text must be clearly legible against the image (use contrast overlays, text backgrounds, or shadow if needed). Maintain visual hierarchy: image draws attention first, then headline text, then secondary text, then brand mark. Ensure the text and image tell a cohesive story together.`
+        }
+    },
+
+    // Variant differentiation strategies (photography/design language)
+    variationStrategies: [
+        {
+            name: 'Original',
+            direction: '' // First variant uses base direction
+        },
+        {
+            name: 'Warm Palette Shift',
+            direction: 'VARIATION DIRECTION: Shift the entire color palette warmer - use golden amber tones, warm whites, sunset-inspired accents. Change the camera angle to a slight low-angle perspective (10-15 degrees) to add subtle authority. Adjust composition to left-weighted layout.'
+        },
+        {
+            name: 'Cool Contrast',
+            direction: 'VARIATION DIRECTION: Shift to a cool palette - icy blues, silver-grays, deep teals. Use a top-down flat-lay perspective. Increase contrast ratio. Recompose with right-weighted asymmetry. Add geometric frame elements.'
+        },
+        {
+            name: 'Dynamic Crop',
+            direction: 'VARIATION DIRECTION: Use an extreme close-up crop of the subject, filling 80%+ of the frame. Shallow depth of field (f/1.4 equivalent). Dramatic side-lighting. Monochromatic or duo-tone color treatment. Minimized text, maximum visual impact.'
+        },
+        {
+            name: 'Environmental Context',
+            direction: 'VARIATION DIRECTION: Pull back to show environmental context - the product/subject in a lifestyle setting. Wide-angle perspective (24mm equivalent). Rich environmental storytelling. Natural lighting. Text integrated with environment (on walls, surfaces, or floating with shadow).'
+        },
+        {
+            name: 'Dark Mode',
+            direction: 'VARIATION DIRECTION: Dark/moody treatment - deep black or very dark background. Product lit dramatically against darkness. Selective color - one accent color pops against desaturated tones. Cinematic 2.39:1 crop feeling adapted to format. Premium luxury atmosphere.'
+        },
+        {
+            name: 'Graphic Pop',
+            direction: 'VARIATION DIRECTION: Bold graphic design treatment - flat illustration elements mixed with photography. Geometric color blocks. Playful, energetic, Gen-Z appeal. Bright saturated colors. Sticker/cutout aesthetic with drop shadows. Rotated text elements at dynamic angles.'
+        }
+    ],
+
+    // Quality boosters appended to every prompt
+    qualityBoosters: [
+        'Photorealistic rendering, 8K resolution detail, commercial advertising quality.',
+        'Professional color grading and retouching applied.',
+        'Perfect edge definition, no artifacts, no distortion, no watermarks.',
+        'Balanced exposure, no blown highlights or crushed shadows.',
+        'CRITICAL: Any text in the image must be spelled exactly as specified, perfectly legible, with no letter errors or distortion.'
+    ],
+
+    // ============================================================
+    // SAFE ZONES - Areas where UI overlays hide content
+    // ============================================================
+    safeZones: {
+        feed: {
+            description: 'Instagram Feed Post Safe Zone Rules',
+            rules: `CRITICAL SAFE ZONE RULES FOR FEED (1080x1080):
+- TOP 14% (0-151px): DANGER ZONE - covered by username, profile pic, three-dot menu. DO NOT place important text, logos, or key visual elements here.
+- BOTTOM 18% (886-1080px): DANGER ZONE - covered by like/comment/share buttons, caption preview, "View all comments". DO NOT place critical content here.
+- LEFT/RIGHT 5% (0-54px and 1026-1080px): MARGIN ZONE - keep breathing room, no critical elements touching edges.
+- META ADS OVERLAY: If this is a sponsored post, additional "Sponsored" label appears at top and CTA button ("Shop Now", "Learn More") covers bottom 12%.
+- SAFE CONTENT AREA: Place ALL important content (headlines, product focus, key visuals, brand mark) within the center rectangle: x:54-1026, y:151-886. This is approximately the center 65% of the image.
+- VISUAL HIERARCHY: Primary headline in upper-center safe zone. Product hero in dead center. Brand mark in lower-center safe zone (but above bottom danger zone).`
+        },
+        story: {
+            description: 'Instagram Story / Reel Safe Zone Rules',
+            rules: `CRITICAL SAFE ZONE RULES FOR STORY/REEL (1080x1920):
+- TOP 14% (0-269px): DANGER ZONE - covered by status bar, close button, username, story progress bars, "Sponsored" label. DO NOT place text or key elements here.
+- BOTTOM 20% (1536-1920px): DANGER ZONE - covered by reply bar "Send message", swipe-up CTA, home indicator bar. DO NOT place any content here.
+- RIGHT 12% (950-1080px): DANGER ZONE - covered by interaction icons: heart, comment, share, save, three-dot menu, audio. DO NOT place text or critical visuals on the right edge.
+- LEFT 5% (0-54px): MARGIN ZONE - keep breathing room.
+- META ADS OVERLAY: For sponsored stories, "Sponsored" appears at top with username, and swipe-up CTA covers bottom 15%. "Learn More" button at very bottom.
+- REELS OVERLAY: Bottom-right 25% is covered by description text, audio info, and share icons.
+- SAFE CONTENT AREA: Place ALL important content within the rectangle: x:54-950, y:269-1536. This is the center portion of the image.
+- VERTICAL FLOW: Headline in y:300-500 zone. Product hero in y:500-1200 zone (center). CTA/brand in y:1200-1500 zone. Nothing below y:1536.`
+        }
+    },
+
+    // ============================================================
+    // INDUSTRY-SPECIFIC PROMPT ENHANCERS
+    // ============================================================
+    industries: {
+        fashion: {
+            context: 'Fashion/apparel advertising.',
+            visual: 'Editorial fashion photography aesthetic. Model or product styled with current trends. Rich fabric textures visible. Fashion-forward composition inspired by Vogue, GQ, or high-street lookbooks.',
+            colorAdvice: 'Use seasonal fashion palettes. Neutrals with one statement color. Avoid clashing neons unless streetwear.',
+            cta: 'Shop the look, New arrivals, Limited edition, Trending now'
+        },
+        beauty: {
+            context: 'Beauty/skincare/cosmetics advertising.',
+            visual: 'Beauty commercial photography: macro product shots showing texture and shimmer. Dewy, luminous skin tones. Soft, diffused lighting with catch lights. Clean and aspirational. Sephora/Glossier level quality.',
+            colorAdvice: 'Soft pastels, rose gold, clean whites, or bold lip-color pops. Skin-tone complementary palette.',
+            cta: 'Glow up, Your skin deserves it, Shop skincare, Discover your shade'
+        },
+        food: {
+            context: 'Food & beverage advertising.',
+            visual: 'Food photography with styling: overhead or 45-degree hero angle. Steam, condensation, drips that show freshness. Rich warm lighting (golden hour feel). Props: rustic wood, marble, fresh herbs, utensils. Appetite appeal is everything.',
+            colorAdvice: 'Warm, appetizing tones: rich reds, golden yellows, fresh greens, creamy whites. Avoid blues and grays.',
+            cta: 'Order now, Fresh daily, Taste the difference, Menu especial'
+        },
+        tech: {
+            context: 'Technology/gadgets/SaaS advertising.',
+            visual: 'Clean tech product photography: device on minimal surface with reflection. Screen showing UI (if applicable). Gradient or dark backgrounds with subtle glow. Apple keynote aesthetic. Sharp, precise, futuristic.',
+            colorAdvice: 'Dark mode aesthetics: deep blacks, electric blues, white accents. Or clean white with selective color.',
+            cta: 'Try free, Get started, See it in action, Next-gen technology'
+        },
+        fitness: {
+            context: 'Fitness/gym/sports/supplements advertising.',
+            visual: 'Dynamic action photography: motion blur on movement, frozen peak moments. Sweat, determination, energy. High-contrast dramatic lighting. Gym or outdoor athletic environments. Nike/Under Armour campaign feel.',
+            colorAdvice: 'High-energy palette: electric orange, neon green, deep black, bold red. Strong contrast.',
+            cta: 'Train harder, Fuel your workout, Join the challenge, No excuses'
+        },
+        real_estate: {
+            context: 'Real estate / property advertising.',
+            visual: 'Architectural photography: wide-angle lens (16-24mm), HDR-style balanced exposure. Blue sky, warm interior lighting. Twilight exterior shots with interior lights glowing. Virtual staging quality. Clean, spacious, aspirational.',
+            colorAdvice: 'Trustworthy blues, warm whites, natural wood tones, green accents from landscaping.',
+            cta: 'Schedule a tour, Now available, Open house, Dream home awaits'
+        },
+        ecommerce: {
+            context: 'E-commerce / online retail advertising.',
+            visual: 'Product-first composition: clean packshot with lifestyle context. Multiple products in styled flat-lay. Clear pricing/discount badges. Conversion-optimized layout with strong visual hierarchy. Amazon/Shopify hero image quality.',
+            colorAdvice: 'Brand-consistent with high contrast for CTA buttons. Red/orange for urgency, green for savings.',
+            cta: 'Shop now, Free shipping, Add to cart, Best seller, Limited stock'
+        },
+        automotive: {
+            context: 'Automotive / vehicle advertising.',
+            visual: 'Automotive photography: low-angle hero shots, reflective surfaces, dramatic lighting. Motion blur suggesting speed. Scenic road/landscape backgrounds. Paint reflections and chrome details sharp. Cinematic wide-format feel.',
+            colorAdvice: 'Metallic tones, deep blacks, chrome silver, racing red. Bold and premium.',
+            cta: 'Test drive today, Built for the road, Configure yours, Starting at...'
+        },
+        travel: {
+            context: 'Travel / tourism / hospitality advertising.',
+            visual: 'Travel photography: golden hour landscapes, turquoise waters, iconic landmarks. Drone aerial perspectives mixed with intimate ground-level shots. People enjoying experiences. Wanderlust-inducing composition. National Geographic meets luxury travel magazine.',
+            colorAdvice: 'Natural landscape palette: ocean blues, sunset oranges, lush greens, sandy neutrals.',
+            cta: 'Book now, Explore more, Your adventure awaits, Escape the ordinary'
+        }
+    },
+
+    // ============================================================
+    // A/B TESTING PSYCHOLOGICAL HOOKS
+    // ============================================================
+    abHooks: {
+        urgency: {
+            name: 'Version A - Urgencia/Escasez',
+            instructions: `A/B VERSION A - URGENCY & SCARCITY HOOK:
+Design this ad to trigger urgency and fear of missing out (FOMO). Visual cues:
+- Use warm/hot colors (reds, oranges) as accent colors suggesting urgency
+- Include visual timer/countdown elements or "limited" badges
+- Diagonal dynamic composition suggesting speed/movement
+- Bold, large typography with exclamation energy
+- Contrast between "before it's gone" scarcity and product desirability
+- If text is included, frame it with urgency language patterns`
+        },
+        aspirational: {
+            name: 'Version B - Aspiracional/Deseo',
+            instructions: `A/B VERSION B - ASPIRATIONAL & DESIRE HOOK:
+Design this ad to trigger aspiration and desire. Visual cues:
+- Use cool, premium colors (deep blues, golds, soft whites) suggesting luxury
+- Lifestyle context showing the aspirational outcome of using the product
+- Elegant, spacious composition with breathing room suggesting exclusivity
+- Refined, sophisticated typography
+- Soft, warm lighting suggesting comfort and achievement
+- If text is included, frame it with transformation/benefit language patterns`
+        }
+    },
+
+    // Build the final mega-prompt
+    build(basePrompt, format, variantType, adText, brand, style, variantNum, options = {}) {
+        const dim = getDimensions(format);
+        const formatRule = this.formatRules[format];
+        const styleData = this.styles[style] || this.styles.clean;
+        const variantDir = this.variantDirections[variantType] || this.variantDirections.image;
+        const variation = this.variationStrategies[variantNum % this.variationStrategies.length];
+
+        let p = [];
+
+        // 1. Role & Context
+        p.push(this.systemContext);
+
+        // 2. Format & Platform
+        p.push(`FORMAT: ${formatRule.ratio} (${formatRule.dimensions}) for ${formatRule.platform}.`);
+        p.push(`COMPOSITION RULES: ${formatRule.composition}`);
+        p.push(`TEXT PLACEMENT: ${formatRule.textPlacement}`);
+        p.push(`PLATFORM BEST PRACTICES: ${formatRule.bestPractices}`);
+
+        // 3. SAFE ZONES (if enabled)
+        if (state.safeZones && this.safeZones[format]) {
+            p.push(this.safeZones[format].rules);
+        }
+
+        // 4. Visual Style (detailed)
+        p.push(`VISUAL STYLE: ${styleData.look}`);
+        p.push(`LIGHTING: ${styleData.lighting}`);
+        p.push(`COMPOSITION STYLE: ${styleData.composition}`);
+        p.push(`TYPOGRAPHY STYLE: ${styleData.typography}`);
+
+        // 5. Industry-specific enhancer
+        if (state.industry && this.industries[state.industry]) {
+            const ind = this.industries[state.industry];
+            p.push(`INDUSTRY CONTEXT: ${ind.context}`);
+            p.push(`INDUSTRY VISUAL DIRECTION: ${ind.visual}`);
+            p.push(`COLOR ADVICE FOR INDUSTRY: ${ind.colorAdvice}`);
+        }
+
+        // 6. Custom color palette
+        if (state.customColors.length > 0) {
+            p.push(`BRAND COLOR PALETTE: Use these specific colors as the primary palette for the design: ${state.customColors.join(', ')}. These are the brand colors and must be prominently featured. Derive complementary tones from these base colors.`);
+        }
+
+        // 7. Variant type direction
+        p.push(`CREATIVE TYPE: ${variantDir.focus}`);
+        p.push(variantDir.instructions);
+
+        // 7b. Visual Format Template (100ads-style)
+        if (state.visualFormat && VISUAL_FORMATS[state.visualFormat]) {
+            p.push(`CREATIVE FORMAT TEMPLATE: ${VISUAL_FORMATS[state.visualFormat].prompt}`);
+        }
+
+        // 8. Text content with enhanced rendering rules
+        if ((variantType === 'text' || variantType === 'both') && adText) {
+            // Smart text truncation for image rendering
+            const words = adText.split(' ');
+            const shortText = words.length > 7 ? words.slice(0, 7).join(' ') + '...' : adText;
+            p.push(`PRIMARY TEXT TO RENDER: "${shortText}"`);
+            p.push(`TEXT RENDERING RULES:
+- Render this text EXACTLY as written, letter by letter, zero errors.
+- Maximum 7 words visible in the image. If longer, use only the most impactful keywords.
+- Text must be LEGIBLE: high contrast against background, large bold font, clear sans-serif typeface.
+- Position text in the upper third or center of the safe zone.
+- If text overlaps imagery, add a semi-transparent dark overlay or text shadow for readability.
+- NEVER render small, thin, or low-contrast text that would be unreadable at mobile size.`);
+        }
+        if (brand) {
+            p.push(`BRAND: "${brand}" - include brand name/logo mark in the design, positioned according to format rules and within safe zones.`);
+        }
+
+        // 8b. CTA Button
+        const ctaText = document.getElementById('ctaText')?.value?.trim();
+        if (ctaText) {
+            p.push(`CTA BUTTON (MANDATORY): Include a prominent, clickable-looking action button with the text "${ctaText}". The button must:
+- Be positioned in the lower third of the safe zone
+- Have high contrast (bright color on dark, or vice versa)
+- Look tappable/clickable with rounded corners and subtle shadow
+- Use bold, legible text inside
+- Stand out as the clear call-to-action element
+- NEVER omit or simplify this button - it is critical for conversion.`);
+        }
+
+        // 9. Auto-enhance data (if available)
+        if (state.enhanceData) {
+            const ed = state.enhanceData;
+            p.push(`AUTO-DETECTED FROM REFERENCE IMAGE:
+- Product identified: ${ed.product || 'unknown'}
+- Category: ${ed.category || 'general'}
+- Dominant colors in reference: ${(ed.dominant_colors || []).join(', ')}
+- Mood: ${ed.mood || 'neutral'}
+- Background type: ${ed.background_type || 'studio'}
+- Suggested angle: ${ed.suggested_angle || 'standard'}
+- Target audience: ${ed.target_audience || 'general'}
+- Key features: ${(ed.key_features || []).join(', ')}
+Use this analysis to create a cohesive ad that enhances the original image's strengths.`);
+        }
+
+        // 10. User's custom instructions
+        if (basePrompt) {
+            p.push(`CREATIVE BRIEF: ${basePrompt}`);
+        }
+
+        // 11. A/B Testing hook (if enabled)
+        if (options.abHook) {
+            p.push(this.abHooks[options.abHook].instructions);
+        }
+
+        // 12. Variant differentiation
+        if (variation.direction && !options.abHook) {
+            p.push(variation.direction);
+        }
+
+        // 13. Quality standards
+        p.push('QUALITY STANDARDS: ' + this.qualityBoosters.join(' '));
+
+        return p.join('\n\n');
+    }
+};
+
+function buildPrompt(basePrompt, format, variantType, adText, brand, style, variantNum, options = {}) {
+    return AD_PROMPT_BRAIN.build(basePrompt, format, variantType, adText, brand, style, variantNum, options);
+}
+
+// ============================================================
+// PROMPT ENHANCER PIPELINE (inspired by 100ads)
+// 2-step: build raw prompt -> enhance with Gemini -> generate image
+// ============================================================
+const PROMPT_ENHANCER_SYSTEM = `Eres un experto en ingenieria de prompts para generacion de imagenes publicitarias con IA (Gemini Image Generation).
+Tu trabajo es recibir un prompt original y MEJORARLO para que el modelo de imagen produzca creativos de mayor calidad.
+
+REGLAS PARA LA MEJORA:
+
+=== TEXTO EN LA IMAGEN ===
+- Si el prompt solicita texto visible, especifica EXACTAMENTE que texto, letra por letra.
+- Maximo 7 palabras visibles en la imagen.
+- El texto debe ser LEGIBLE: alto contraste, fuente grande y clara.
+- Indica posicion: centro/arriba/abajo del texto.
+- NUNCA solicites parrafos largos o textos extensos.
+- Si el hook original es largo, reducelo a las palabras clave mas impactantes (max 7 palabras).
+
+=== CTA (OBLIGATORIO) ===
+- Si el prompt original incluye un boton de accion / CTA, SIEMPRE debe mantenerse en el prompt mejorado.
+- Nunca elimines, omitas ni simplifiques el CTA. Es un elemento critico de conversion.
+
+=== COMPOSICION VISUAL ===
+- Composicion clara: sujeto principal, fondo, elementos secundarios.
+- No solicites demasiados elementos simultaneos (simplicidad = calidad).
+- Incluye instrucciones de iluminacion y color.
+- Respeta el aspect ratio indicado.
+- Usa la regla de tercios para posicionar elementos.
+
+=== ESTILO PUBLICITARIO ===
+- El resultado debe parecer un creativo de Meta Ads, NO fotografia artistica.
+- Debe detener el scroll: alto contraste, colores vibrantes.
+- Debe verse nativo de Instagram/Facebook.
+- Estilo de marketing directo, no editorial.
+
+=== PROMPT NEGATIVO ===
+Siempre genera un prompt negativo que incluya:
+- Texto deformado, letras cortadas, errores ortograficos, texto ilegible
+- Manos deformadas, dedos extra, anatomia incorrecta
+- Logos borrosos, marcas de agua, bordes innecesarios
+- Baja resolucion, pixelado, borroso
+- Texto en idioma incorrecto
+
+=== FORMATO DE RESPUESTA ===
+Responde UNICAMENTE con un JSON valido (sin markdown, sin backticks) con esta estructura:
+{
+  "prompt": "El prompt mejorado completo para el modelo de imagen",
+  "negativePrompt": "Elementos a evitar separados por comas",
+  "textInstructions": "Instrucciones especificas sobre el texto que debe aparecer"
+}`;
+
+async function enhancePromptWithAI(rawPrompt) {
+    if (!state.enhancePrompts) return { prompt: rawPrompt, negativePrompt: '', textInstructions: '' };
+
+    try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.apiKey}`;
+        const body = {
+            contents: [{
+                parts: [
+                    { text: PROMPT_ENHANCER_SYSTEM + '\n\nPROMPT ORIGINAL A MEJORAR:\n' + rawPrompt }
+                ]
+            }],
+            generationConfig: { temperature: 0.7 }
+        };
+
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await r.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const jsonMatch = text.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+            const enhanced = JSON.parse(jsonMatch[0]);
+            return {
+                prompt: enhanced.prompt || rawPrompt,
+                negativePrompt: enhanced.negativePrompt || '',
+                textInstructions: enhanced.textInstructions || ''
+            };
+        }
+    } catch (e) {
+        console.warn('Prompt enhancement failed, using raw prompt:', e);
+    }
+    return { prompt: rawPrompt, negativePrompt: '', textInstructions: '' };
+}
+
+function previewPrompt() {
+    const box = document.getElementById('promptPreviewBox');
+    const pre = box.querySelector('pre');
+    const basePrompt = document.getElementById('promptInput').value;
+    const adText = document.getElementById('adText').value;
+    const brand = document.getElementById('brandName').value;
+    const style = document.getElementById('styleSelect').value;
+    const format = state.format === 'both' ? 'feed' : state.format;
+    const prompt = buildPrompt(basePrompt, format, state.variantType, adText, brand, style, 0);
+    pre.textContent = prompt;
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+
+async function generateVariants() {
+    if (!state.apiKey) { toast('Configura tu API key primero', 'error'); goTo('config'); return; }
+    if (state.generating) return;
+
+    const basePrompt = document.getElementById('promptInput').value;
+    const adText = document.getElementById('adText').value;
+    const brand = document.getElementById('brandName').value;
+    const count = parseInt(document.getElementById('variantCount').value);
+    const style = document.getElementById('styleSelect').value;
+
+    if (!basePrompt && state.uploadedImages.length === 0) {
+        toast('Agrega un prompt o una imagen de referencia', 'error');
+        return;
+    }
+
+    state.generating = true;
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Generando...';
+
+    const progressEl = document.getElementById('generationProgress');
+    const progressFill = document.getElementById('progressFill');
+    const statusText = document.getElementById('statusText');
+    const statusCount = document.getElementById('statusCount');
+    const livePreview = document.getElementById('livePreview');
+    const liveResults = document.getElementById('liveResults');
+    const batchQueue = document.getElementById('batchQueue');
+
+    progressEl.style.display = 'block';
+    livePreview.style.display = 'block';
+    liveResults.innerHTML = '';
+
+    // Build queue
+    const formats = state.format === 'both' ? ['feed', 'story'] : [state.format];
+    const queue = [];
+
+    if (state.abMode) {
+        // A/B mode: generate pairs (urgency + aspirational) for each format
+        for (const fmt of formats) {
+            for (let v = 0; v < count; v++) {
+                queue.push({ format: fmt, variantNum: v, abHook: 'urgency', label: `A-Urgencia` });
+                queue.push({ format: fmt, variantNum: v, abHook: 'aspirational', label: `B-Aspiracional` });
+            }
+        }
+    } else {
+        for (const fmt of formats) {
+            for (let v = 0; v < count; v++) {
+                queue.push({ format: fmt, variantNum: v, abHook: null, label: `Variante ${v + 1}` });
+            }
+        }
+    }
+
+    const total = queue.length;
+    statusCount.textContent = `0 / ${total}`;
+    batchQueue.innerHTML = queue.map((q, i) =>
+        `<div class="batch-item" id="queueItem${i}">
+            <div class="batch-status pending" id="queueStatus${i}"></div>
+            <div class="batch-info">${getDimensions(q.format).label} - ${q.label}${q.abHook ? ' (' + q.abHook + ')' : ''}<br><small id="queueMsg${i}">En espera</small></div>
+        </div>`
+    ).join('');
+
+    let completed = 0;
+    const historyEntry = {
+        id: Date.now(),
+        date: new Date().toLocaleString(),
+        prompt: basePrompt || '(imagen de referencia)',
+        format: state.format,
+        type: state.variantType,
+        industry: state.industry,
+        abMode: state.abMode,
+        safeZones: state.safeZones,
+        count: total,
+        images: []
+    };
+
+    for (let i = 0; i < queue.length; i++) {
+        const q = queue[i];
+        const statusDot = document.getElementById('queueStatus' + i);
+        const msgEl = document.getElementById('queueMsg' + i);
+
+        statusDot.className = 'batch-status running';
+        msgEl.textContent = 'Generando...';
+        statusText.textContent = `Generando ${q.label} (${i + 1}/${total})...`;
+
+        try {
+            const options = q.abHook ? { abHook: q.abHook } : {};
+            let prompt = buildPrompt(basePrompt, q.format, state.variantType, adText, brand, style, q.variantNum, options);
+
+            // 2-step: enhance prompt with AI before generating image
+            if (state.enhancePrompts) {
+                msgEl.textContent = 'Optimizando prompt...';
+                const enhanced = await enhancePromptWithAI(prompt);
+                if (enhanced.prompt !== prompt) {
+                    prompt = enhanced.prompt;
+                    // Append negative prompt as instruction
+                    if (enhanced.negativePrompt) {
+                        prompt += '\n\nAVOID in this image: ' + enhanced.negativePrompt;
+                    }
+                }
+                msgEl.textContent = 'Generando imagen...';
+            }
+
+            const imageData = await callGeminiAPI(prompt, state.uploadedImages);
+
+            if (imageData) {
+                const imgUrl = `data:image/png;base64,${imageData}`;
+                const dim = getDimensions(q.format);
+                const abTag = q.abHook ? `<span class="tag ${q.abHook === 'urgency' ? 'tag-orange' : 'tag-blue'}" style="margin-left:6px;">${q.abHook === 'urgency' ? 'A-Urgencia' : 'B-Aspiracional'}</span>` : '';
+
+                // Add to live preview
+                liveResults.innerHTML += `
+                    <div class="result-card">
+                        <div class="result-img"><img src="${imgUrl}" alt="${q.label}"></div>
+                        <div class="result-info">
+                            <span class="result-format">${dim.label}${abTag}</span>
+                            <div class="result-actions">
+                                <button class="btn btn-secondary btn-sm" onclick="downloadImage('${imgUrl}', '${q.format}_${q.label.replace(/\s/g,'_')}')">&#128229; Descargar</button>
+                                <button class="btn btn-secondary btn-sm" onclick="saveWinningPrompt(\`${basePrompt.replace(/`/g,"'")}\`, '${q.format}', '${style}')">&#11088; Guardar</button>
+                            </div>
+                        </div>
+                    </div>`;
+
+                // Save to gallery
+                const entry = {
+                    id: Date.now() + i,
+                    url: imgUrl,
+                    format: q.format,
+                    label: dim.label,
+                    prompt: basePrompt,
+                    abHook: q.abHook || null,
+                    date: new Date().toLocaleString()
+                };
+                state.gallery.push(entry);
+                historyEntry.images.push(entry.id);
+
+                statusDot.className = 'batch-status done';
+                msgEl.textContent = 'Completado';
+            } else {
+                throw new Error('No image returned');
+            }
+        } catch (e) {
+            statusDot.className = 'batch-status error';
+            msgEl.textContent = 'Error: ' + (e.message || 'Unknown');
+            console.error(e);
+        }
+
+        completed++;
+        progressFill.style.width = ((completed / total) * 100) + '%';
+        statusCount.textContent = `${completed} / ${total}`;
+
+        // Small delay between requests
+        if (i < queue.length - 1) await sleep(1000);
+    }
+
+    // Save state
+    state.history.unshift(historyEntry);
+    localStorage.setItem('ad_gallery', JSON.stringify(state.gallery));
+    localStorage.setItem('ad_history', JSON.stringify(state.history));
+
+    statusText.textContent = 'Generacion completada';
+    btn.disabled = false;
+    btn.innerHTML = '&#9889; Generar Variantes';
+    state.generating = false;
+    toast(`${completed} variantes generadas`, 'success');
+}
+
+async function callGeminiAPI(prompt, refImages) {
+    const model = state.model;
+
+    if (model.startsWith('imagen')) {
+        return await callImagenAPI(prompt);
+    } else {
+        return await callGeminiFlashAPI(prompt, refImages);
+    }
+}
+
+async function callGeminiFlashAPI(prompt, refImages) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${state.apiKey}`;
+
+    const parts = [];
+
+    // Add reference images
+    if (refImages && refImages.length > 0) {
+        for (const img of refImages) {
+            parts.push({
+                inlineData: {
+                    mimeType: img.mimeType,
+                    data: img.base64
+                }
+            });
+        }
+        parts.push({ text: `REFERENCE IMAGE(S) PROVIDED: Analyze the uploaded reference image(s) carefully. Extract the product, brand colors, visual style, and key elements. Use these as the foundation for the ad creative while following all the instructions below.\n\n${prompt}` });
+    } else {
+        parts.push({ text: prompt });
+    }
+
+    const body = {
+        contents: [{ parts }],
+        generationConfig: {
+            responseModalities: ['TEXT', 'IMAGE'],
+            temperature: 1.0
+        }
+    };
+
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error?.message || `HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    // Extract image from response
+    if (data.candidates && data.candidates[0]) {
+        const candidate = data.candidates[0];
+        if (candidate.content && candidate.content.parts) {
+            for (const part of candidate.content.parts) {
+                if (part.inlineData && part.inlineData.mimeType?.startsWith('image/')) {
+                    return part.inlineData.data;
+                }
+            }
+        }
+    }
+
+    throw new Error('La API no devolvio una imagen. Intenta con un prompt diferente.');
+}
+
+async function callImagenAPI(prompt) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:predict?key=${state.apiKey}`;
+
+    const body = {
+        instances: [{ prompt: prompt }],
+        parameters: {
+            sampleCount: 1,
+            aspectRatio: state.format === 'story' ? '9:16' : '1:1'
+        }
+    };
+
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error?.message || `HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    if (data.predictions && data.predictions[0]) {
+        return data.predictions[0].bytesBase64Encoded;
+    }
+
+    throw new Error('Imagen API no devolvio resultado');
+}
+
+// ============================================================
+// BATCH GENERATION
+// ============================================================
+async function generateBatch() {
+    if (!state.apiKey) { toast('Configura tu API key primero', 'error'); goTo('config'); return; }
+    if (state.batchImages.length === 0) { toast('Subi imagenes primero', 'error'); return; }
+    if (state.generating) return;
+
+    state.generating = true;
+    const btn = document.getElementById('batchGenerateBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Procesando...';
+
+    const progressEl = document.getElementById('batchProgress');
+    const progressFill = document.getElementById('batchProgressFill');
+    const statusText = document.getElementById('batchStatusText');
+    const itemsQueue = document.getElementById('batchItemsQueue');
+
+    progressEl.style.display = 'block';
+
+    const doFeed = document.getElementById('batchFeed').checked;
+    const doStory = document.getElementById('batchStory').checked;
+    const variantsPerImage = parseInt(document.getElementById('batchVariantCount').value);
+    const basePrompt = document.getElementById('batchPrompt').value;
+    const texts = document.getElementById('batchTexts').value.split('\n').filter(t => t.trim());
+
+    const formats = [];
+    if (doFeed) formats.push('feed');
+    if (doStory) formats.push('story');
+    if (formats.length === 0) { toast('Selecciona al menos un formato', 'error'); return; }
+
+    // Build queue
+    const queue = [];
+    for (let imgIdx = 0; imgIdx < state.batchImages.length; imgIdx++) {
+        for (const fmt of formats) {
+            for (let v = 0; v < variantsPerImage; v++) {
+                const textIdx = (imgIdx * variantsPerImage + v) % (texts.length || 1);
+                queue.push({
+                    imgIdx, format: fmt, variantNum: v,
+                    text: texts[textIdx] || '',
+                    status: 'pending'
+                });
+            }
+        }
+    }
+
+    const total = queue.length;
+    itemsQueue.innerHTML = queue.map((q, i) =>
+        `<div class="batch-item" id="batchItem${i}">
+            <div class="batch-status pending" id="batchItemStatus${i}"></div>
+            <div class="batch-info">Img ${q.imgIdx + 1} - ${getDimensions(q.format).label} - V${q.variantNum + 1}<br><small id="batchItemMsg${i}">En espera</small></div>
+        </div>`
+    ).join('');
+
+    let completed = 0;
+
+    for (let i = 0; i < queue.length; i++) {
+        const q = queue[i];
+        const statusDot = document.getElementById('batchItemStatus' + i);
+        const msgEl = document.getElementById('batchItemMsg' + i);
+
+        statusDot.className = 'batch-status running';
+        msgEl.textContent = 'Generando...';
+        statusText.textContent = `Procesando ${i + 1} de ${total}...`;
+
+        try {
+            const prompt = buildPrompt(basePrompt, q.format, q.text ? 'both' : 'image', q.text, '', '', q.variantNum);
+            const imageData = await callGeminiAPI(prompt, [state.batchImages[q.imgIdx]]);
+
+            if (imageData) {
+                const imgUrl = `data:image/png;base64,${imageData}`;
+                const dim = getDimensions(q.format);
+                state.gallery.push({
+                    id: Date.now() + i,
+                    url: imgUrl,
+                    format: q.format,
+                    label: dim.label,
+                    prompt: basePrompt,
+                    date: new Date().toLocaleString()
+                });
+                statusDot.className = 'batch-status done';
+                msgEl.textContent = 'OK';
+            } else {
+                throw new Error('No image');
+            }
+        } catch (e) {
+            statusDot.className = 'batch-status error';
+            msgEl.textContent = e.message?.substring(0, 50) || 'Error';
+        }
+
+        completed++;
+        progressFill.style.width = ((completed / total) * 100) + '%';
+        if (i < queue.length - 1) await sleep(1500);
+    }
+
+    localStorage.setItem('ad_gallery', JSON.stringify(state.gallery));
+    statusText.textContent = `Lote completado: ${completed} imagenes procesadas`;
+    btn.disabled = false;
+    btn.innerHTML = '&#128259; Iniciar Generacion por Lote';
+    state.generating = false;
+    toast(`Lote completado: ${completed} imagenes`, 'success');
+}
+
+// ============================================================
+// GALLERY
+// ============================================================
+function renderGallery(filter = 'all') {
+    const grid = document.getElementById('galleryGrid');
+    let items = state.gallery;
+    if (filter !== 'all') items = items.filter(g => g.format === filter);
+
+    if (items.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">&#128444;</div><h3>No hay imagenes</h3></div>`;
+        return;
+    }
+
+    grid.innerHTML = items.map(img => {
+        const abTag = img.abHook ? `<span class="tag ${img.abHook === 'urgency' ? 'tag-orange' : 'tag-blue'}" style="margin-left:4px;">${img.abHook === 'urgency' ? 'A' : 'B'}</span>` : '';
+        const promptSafe = (img.prompt || '').replace(/`/g, "'").replace(/\\/g, '');
+        return `<div class="result-card" data-format="${img.format}">
+            <div class="result-img"><img src="${img.url}" alt="" loading="lazy"></div>
+            <div class="result-info">
+                <span class="result-format">${img.label}${abTag}</span>
+                <span class="result-prompt">${img.prompt || ''}</span>
+                <div class="result-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="downloadImage('${img.url}', 'ad_${img.format}_${img.id}')">&#128229;</button>
+                    <button class="btn btn-secondary btn-sm" onclick="saveWinningPrompt(\`${promptSafe}\`, '${img.format}', '')">&#11088;</button>
+                    <button class="btn btn-danger btn-sm" onclick="removeFromGallery(${img.id})">&#128465;</button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function filterGallery(filter) {
+    document.querySelectorAll('.results-header .btn').forEach(b => b.style.borderColor = '');
+    document.getElementById('filter' + filter.charAt(0).toUpperCase() + filter.slice(1))?.style.setProperty('border-color', 'var(--accent)');
+    renderGallery(filter);
+}
+
+function removeFromGallery(id) {
+    state.gallery = state.gallery.filter(g => g.id !== id);
+    localStorage.setItem('ad_gallery', JSON.stringify(state.gallery));
+    renderGallery();
+}
+
+function clearGallery() {
+    if (!confirm('Eliminar todas las imagenes de la galeria?')) return;
+    state.gallery = [];
+    localStorage.setItem('ad_gallery', '[]');
+    renderGallery();
+}
+
+function downloadImage(dataUrl, name) {
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = name + '.png';
+    a.click();
+}
+
+function downloadAllGallery() {
+    state.gallery.forEach((img, i) => {
+        setTimeout(() => downloadImage(img.url, `ad_${img.format}_${i + 1}`), i * 200);
+    });
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function renderHistory() {
+    const list = document.getElementById('historyList');
+    if (state.history.length === 0) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">&#128197;</div><h3>Sin historial</h3></div>`;
+        return;
+    }
+    list.innerHTML = state.history.map(h => `
+        <div class="history-item">
+            <div class="history-info">
+                <div class="history-title">${h.prompt || 'Generacion'}</div>
+                <div class="history-meta">${h.date} &middot; ${h.count} variantes</div>
+                <div class="history-tags">
+                    <span class="tag tag-purple">${h.format}</span>
+                    <span class="tag tag-blue">${h.type}</span>
+                    ${h.industry ? `<span class="tag tag-green">${h.industry}</span>` : ''}
+                    ${h.abMode ? `<span class="tag tag-orange">A/B</span>` : ''}
+                    ${h.safeZones ? `<span class="tag tag-pink">Safe Zones</span>` : ''}
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ============================================================
+// TEMPLATES
+// ============================================================
+function renderTemplates() {
+    const list = document.getElementById('templatesList');
+    if (!list) return;
+    list.innerHTML = state.templates.map((t, i) => `
+        <div class="prompt-template" onclick="useTemplate(${i})">
+            <div class="template-title">${t.name}</div>
+            <div class="template-text">${t.text.substring(0, 120)}...</div>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+                <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();useTemplate(${i})">Usar</button>
+                <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteTemplate(${i})">Eliminar</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function useTemplate(i) {
+    const t = state.templates[i];
+    document.getElementById('promptInput').value = t.text
+        .replace('{text}', document.getElementById('adText')?.value || '')
+        .replace('{brand}', document.getElementById('brandName')?.value || '');
+    goTo('generate');
+    toast('Plantilla aplicada', 'info');
+}
+
+function saveTemplate() {
+    const name = document.getElementById('newTemplateName').value.trim();
+    const text = document.getElementById('newTemplateText').value.trim();
+    if (!name || !text) { toast('Completa nombre y texto', 'error'); return; }
+    state.templates.push({ name, text });
+    localStorage.setItem('ad_templates', JSON.stringify(state.templates));
+    document.getElementById('newTemplateName').value = '';
+    document.getElementById('newTemplateText').value = '';
+    renderTemplates();
+    toast('Plantilla guardada', 'success');
+}
+
+function deleteTemplate(i) {
+    state.templates.splice(i, 1);
+    localStorage.setItem('ad_templates', JSON.stringify(state.templates));
+    renderTemplates();
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function toast(msg, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast toast-' + type;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+}
+</script>
+</body>
+</html>
